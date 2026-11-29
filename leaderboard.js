@@ -44,10 +44,10 @@ function buildHeader(huntName, totalPlayers) {
 
   const titleBox = createElement("div");
   titleBox.appendChild(createElement("h2", "leaderboard_title", huntName));
-  titleBox.appendChild(createElement("p", "leaderboard_subtitle", "Top 20 players"));
+  titleBox.appendChild(createElement("p", "leaderboard_subtitle", "Top 20"));
 
   const countBox = createElement("div", "final_score_badge");
-  countBox.appendChild(createElement("span", "final_score_label", "Total players"));
+  countBox.appendChild(createElement("span", "final_score_label", "Players"));
   countBox.appendChild(createElement("span", "final_score_value", totalPlayers));
 
   header.appendChild(titleBox);
@@ -71,7 +71,7 @@ function buildTableHead() {
 
 function formatDate(completionTime) {
   if (!completionTime) {
-    return "N/A";
+    return "-";
   }
 
   return new Date(completionTime).toLocaleDateString();
@@ -132,7 +132,7 @@ async function showLeaderboard() {
   const data = await fetchLeaderboard(huntId);
 
   if (data.status === "ERROR") {
-    leaderboardMessage.textContent = "Could not load the leaderboard.";
+    leaderboardMessage.textContent = "Could not load scores.";
     return;
   }
 
@@ -144,7 +144,7 @@ async function showLeaderboard() {
 
   if (players.length === 0) {
     leaderboard.appendChild(
-      createElement("p", "leaderboard_empty", "No scores recorded yet."),
+      createElement("p", "leaderboard_empty", "No scores yet."),
     );
   } else {
     leaderboard.appendChild(buildTable(players));

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="CyberQuest Testing & User Acceptance Verification — CO1111 The Computing Challenge at UCLan Cyprus."
+      content="API checks, unit tests, and UAT results for CyberQuest."
     />
     <meta
       name="author"
@@ -15,7 +15,7 @@
     <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#c8102e" />
     <link rel="stylesheet" href="css/styles.css" />
-    <title>CyberQuest — Testing &amp; UAT | UCLan Cyprus</title>
+    <title>Testing | CyberQuest</title>
   </head>
 
   <body>
@@ -49,10 +49,9 @@
       <section class="page_section">
         <div class="container">
           <div class="section_header">
-            <h1>Testing &amp; Verification</h1>
+            <h1>Testing</h1>
             <p class="section_lead">
-              API health probe and User Acceptance Testing (UAT) cases for
-              CO1111.
+              API check, unit tests, and UAT for CO1111.
             </p>
           </div>
 
@@ -60,10 +59,9 @@
             <div class="clue_card">
               <div class="probe_row">
                 <div class="probe_info">
-                  <h2>Code Cyprus API Check</h2>
+                  <h2>API check</h2>
                   <p>
-                    Test live connection to
-                    <code>https://codecyprus.org/th/api/list</code>
+                    Test live connection to <code>https://codecyprus.org/th/api/list</code>
                   </p>
                 </div>
                 <button
@@ -72,7 +70,7 @@
                   class="btn_secondary"
                   onclick="runApiProbe()"
                 >
-                  Test Connection
+                  Run check
                 </button>
               </div>
               <div id="probe_result" class="probe_output" hidden></div>
@@ -93,62 +91,49 @@
                 <tbody>
                   <tr>
                     <td><strong>TC-01</strong></td>
-                    <td>API List</td>
-                    <td>Fetch active hunts from <code>/th/api/list</code></td>
-                    <td>Returns HTTP 200 and JSON object with <code>treasureHunts</code> array</td>
+                    <td>API list</td>
+                    <td>Fetch hunts from <code>/th/api/list</code></td>
+                    <td>HTTP 200 and <code>treasureHunts</code> array</td>
                     <td><span class="status_pass">PASS</span></td>
                     <td>Alex A</td>
                   </tr>
                   <tr>
                     <td><strong>TC-02</strong></td>
-                    <td>Start Game</td>
-                    <td>
-                      Submit player name to <code>/th/api/start</code>
-                    </td>
-                    <td>Returns session UUID and loads first question</td>
+                    <td>Start game</td>
+                    <td>Send name to <code>/th/api/start</code></td>
+                    <td>Returns session ID and first question</td>
                     <td><span class="status_pass">PASS</span></td>
                     <td>Alex A</td>
                   </tr>
                   <tr>
                     <td><strong>TC-03</strong></td>
-                    <td>Question Types</td>
-                    <td>
-                      Render inputs for Text, Numeric, Boolean, and MCQ clues
-                    </td>
-                    <td>
-                      Shows text/number input or clickable option buttons
-                    </td>
+                    <td>Question types</td>
+                    <td>Render text, numeric, boolean, and MCQ clues</td>
+                    <td>Shows right input or buttons</td>
                     <td><span class="status_pass">PASS</span></td>
                     <td>Alex A</td>
                   </tr>
                   <tr>
                     <td><strong>TC-04</strong></td>
-                    <td>Geolocation</td>
-                    <td>
-                      Send coordinates to <code>/th/api/location</code> when
-                      required
-                    </td>
-                    <td>Coordinates accepted and rate-limited to 30s</td>
+                    <td>GPS</td>
+                    <td>Send location to <code>/th/api/location</code></td>
+                    <td>Accepted, max once per 30s</td>
                     <td><span class="status_pass">PASS</span></td>
                     <td>Alex A</td>
                   </tr>
                   <tr>
                     <td><strong>TC-05</strong></td>
-                    <td>Mobile Layout</td>
-                    <td>
-                      Check layout across mobile (360px) and desktop (1280px)
-                    </td>
-                    <td>No horizontal scroll; buttons full-width on mobile</td>
+                    <td>Mobile layout</td>
+                    <td>Check 360px mobile and 1280px desktop</td>
+                    <td>No side scroll; full-width mobile buttons</td>
                     <td><span class="status_pass">PASS</span></td>
                     <td>WizardMag1</td>
                   </tr>
                   <tr>
                     <td><strong>TC-06</strong></td>
-                    <td>Skip &amp; Score</td>
-                    <td>
-                      Skip a skippable question via <code>/th/api/skip</code>
-                    </td>
-                    <td>Loads next question and updates score display</td>
+                    <td>Skip &amp; score</td>
+                    <td>Skip a question via <code>/th/api/skip</code></td>
+                    <td>Loads next clue and updates score</td>
                     <td><span class="status_pass">PASS</span></td>
                     <td>Jaspreet Singh</td>
                   </tr>
@@ -159,9 +144,9 @@
 
           <div class="clue_card" style="margin-top: 1.5rem">
             <div class="card_header">
-              <h2>Automated Unit Tests (<code>utils.js</code>)</h2>
+              <h2>Unit tests (<code>utils.js</code>)</h2>
               <p class="section_lead">
-                Live checks for <code>cleanName()</code> and <code>isActive()</code>.
+                Checks for <code>cleanName()</code> and <code>isActive()</code>.
               </p>
             </div>
             <div class="table_wrap">
@@ -182,7 +167,7 @@
 
           <div class="clue_card" style="margin-top: 1.5rem">
             <div class="card_header">
-              <h2>Usability Evaluation (Nielsen's Heuristics)</h2>
+              <h2>Usability checks (Nielsen's heuristics)</h2>
             </div>
             <div class="table_wrap">
               <table class="test_table">
@@ -195,28 +180,28 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td>Visibility of system status</td>
-                    <td>Live score bar, feedback banner, and camera status text update immediately.</td>
+                    <td>Visibility of status</td>
+                    <td>Score, status message, and camera text update right away.</td>
                     <td><span class="status_pass">PASS</span></td>
                   </tr>
                   <tr>
-                    <td>Match between system and real world</td>
-                    <td>Plain language prompts ("Start Challenge", "Scan Final QR Code") and medal icons.</td>
+                    <td>Real-world match</td>
+                    <td>Plain button labels and clear icons.</td>
                     <td><span class="status_pass">PASS</span></td>
                   </tr>
                   <tr>
-                    <td>User control and freedom</td>
-                    <td>Skip question button and Stop Scanner button let users back out anytime.</td>
+                    <td>User control</td>
+                    <td>Players can skip clues or stop the camera anytime.</td>
                     <td><span class="status_pass">PASS</span></td>
                   </tr>
                   <tr>
                     <td>Error prevention</td>
-                    <td>Required hunt selection and trimmed non-empty player name before starting.</td>
+                    <td>Hunt selection and non-empty name required to start.</td>
                     <td><span class="status_pass">PASS</span></td>
                   </tr>
                   <tr>
-                    <td>Aesthetic and minimalist design</td>
-                    <td>Single-card focus per step; leaderboard and QR sections stay hidden until needed.</td>
+                    <td>Minimalist design</td>
+                    <td>One card per step; leaderboard and QR stay hidden until needed.</td>
                     <td><span class="status_pass">PASS</span></td>
                   </tr>
                 </tbody>
@@ -226,7 +211,7 @@
 
           <div class="clue_card" style="margin-top: 1.5rem">
             <div class="card_header">
-              <h2>User Acceptance Testing (UAT)</h2>
+              <h2>User acceptance testing</h2>
             </div>
             <div class="table_wrap">
               <table class="test_table">
@@ -241,20 +226,20 @@
                 <tbody>
                   <tr>
                     <td><strong>UAT-01</strong></td>
-                    <td>Select an active hunt from the dropdown</td>
-                    <td>Only active hunts appear; selecting one enables starting the session.</td>
+                    <td>Pick an active hunt</td>
+                    <td>Only active hunts show; picking one enables start.</td>
                     <td><span class="status_pass">PASS</span></td>
                   </tr>
                   <tr>
                     <td><strong>UAT-02</strong></td>
-                    <td>Submit empty or whitespace-only nickname</td>
-                    <td>Form validation blocks submission and prompts for a valid player name.</td>
+                    <td>Submit blank or spaces-only name</td>
+                    <td>Form blocks it and asks for a name.</td>
                     <td><span class="status_pass">PASS</span></td>
                   </tr>
                   <tr>
                     <td><strong>UAT-03</strong></td>
-                    <td>Clean player names in leaderboard</td>
-                    <td>Extra spaces are trimmed and matching player row is highlighted.</td>
+                    <td>Clean leaderboard names</td>
+                    <td>Extra spaces trimmed; your row is highlighted.</td>
                     <td><span class="status_pass">PASS</span></td>
                   </tr>
                 </tbody>
@@ -314,7 +299,7 @@
     <footer class="site_footer">
       <div class="container_footer_container">
         <div class="footer_info">
-          <strong>CyberQuest</strong> &mdash; CO1111 The Computing Challenge<br />
+          <strong>CyberQuest</strong> &middot; CO1111 The Computing Challenge<br />
           <span class="footer_subtext">UCLan Cyprus</span>
         </div>
         <div class="footer_nav">
@@ -332,10 +317,10 @@
         const btn = document.getElementById("probe_button");
         const resBox = document.getElementById("probe_result");
         btn.disabled = true;
-        btn.textContent = "Testing...";
+        btn.textContent = "Checking...";
         resBox.hidden = false;
         resBox.className = "probe_output";
-        resBox.textContent = "Connecting to https://codecyprus.org/th/api/list...";
+        resBox.textContent = "Connecting...";
 
         try {
           const start = performance.now();
@@ -346,18 +331,18 @@
           if (data.status === "OK") {
             resBox.className = "probe_output probe_ok";
             resBox.textContent =
-              `OK (${elapsed}ms) — Found ${data.treasureHunts ? data.treasureHunts.length : 0} hunts. ` +
-              `First hunt: "${data.treasureHunts && data.treasureHunts[0] ? data.treasureHunts[0].name : "N/A"}"`;
+              `OK (${elapsed}ms): ${data.treasureHunts ? data.treasureHunts.length : 0} hunts. ` +
+              `First: "${data.treasureHunts && data.treasureHunts[0] ? data.treasureHunts[0].name : "N/A"}"`;
           } else {
             resBox.className = "probe_output probe_err";
-            resBox.textContent = `Server status: ${data.status}`;
+            resBox.textContent = `Error: ${data.status}`;
           }
         } catch (err) {
           resBox.className = "probe_output probe_err";
-          resBox.textContent = `Connection failed: ${err.message}`;
+          resBox.textContent = `Failed: ${err.message}`;
         } finally {
           btn.disabled = false;
-          btn.textContent = "Test Connection";
+          btn.textContent = "Run check";
         }
       }
     </script>

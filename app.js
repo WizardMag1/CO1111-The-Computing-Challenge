@@ -8,6 +8,7 @@ let selectedHuntId = "";
 let availableHunts = [];
 
 const startButton = document.getElementById("startButton");
+const nameInput = document.getElementById("nameInput");
 const game = document.getElementById("game");
 const questionElement = document.getElementById("question");
 const answerForm = document.getElementById("answerForm");
@@ -290,7 +291,7 @@ function buildPlayAgainButton() {
 
   button.addEventListener("click", function () {
     leaderboard.hidden = true;
-    qrSection.hidden = true;
+    if (qrSection) qrSection.hidden = true;
     startScreen.hidden = false;
   });
 
@@ -324,13 +325,15 @@ async function showFinalScore(session) {
   leaderboard.appendChild(buildPlayAgainButton());
 
   leaderboard.hidden = false;
-  qrSection.hidden = false;
+  if (qrSection) qrSection.hidden = false;
   game.hidden = true;
   startButton.disabled = false;
 }
 
-startQrBtn.addEventListener("click", startQrScanner);
-stopQrBtn.addEventListener("click", stopQrScanner);
+if (startQrBtn && stopQrBtn) {
+  startQrBtn.addEventListener("click", startQrScanner);
+  stopQrBtn.addEventListener("click", stopQrScanner);
+}
 
 async function startQrScanner() {
   if (typeof Instascan === "undefined") {

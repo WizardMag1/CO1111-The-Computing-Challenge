@@ -20,8 +20,3 @@
 
 - **Live GitHub Pages URL**: [https://wizardmag1.github.io/CO1111-The-Computing-Challenge/](https://wizardmag1.github.io/CO1111-The-Computing-Challenge/)
 - **Repository URL**: [https://github.com/WizardMag1/CO1111-The-Computing-Challenge](https://github.com/WizardMag1/CO1111-The-Computing-Challenge)
-
-### Running Locally
-
-```bash
-python3 -m http.server 8080

@@ -1,7 +1,7 @@
 {
   "name": "CyberQuest Treasure Hunt",
   "short_name": "CyberQuest",
-  "description": "Location-aware mobile treasure hunt web application for UCLan Cyprus CO1111.",
+  "description": "Mobile treasure hunt web application for UCLan Cyprus CO1111.",
   "start_url": "./app.html",
   "display": "standalone",
   "background_color": "#ffffff",

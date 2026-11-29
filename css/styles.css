@@ -811,18 +811,6 @@ td strong {
     background-color: color-mix(in srgb, var(--text_main) 4%, transparent);
 }
 
-.leaderboard_table tbody tr.rank_1 {
-    background-color: rgba(234, 179, 8, 0.08);
-}
-
-.leaderboard_table tbody tr.rank_2 {
-    background-color: rgba(148, 163, 184, 0.08);
-}
-
-.leaderboard_table tbody tr.rank_3 {
-    background-color: rgba(217, 119, 6, 0.08);
-}
-
 .leaderboard_table tbody tr.is_current_player {
     outline: 1px solid var(--primary, #2563eb);
     background-color: color-mix(in srgb, var(--primary, #2563eb) 8%, transparent);

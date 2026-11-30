@@ -33,12 +33,12 @@
         </div>
         <nav class="main_nav">
           <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="index.html#how_it_works">How to Play</a></li>
-            <li><a href="index.html#team">Team</a></li>
-            <li><a href="leaderboard.html">Leaderboard</a></li>
-            <li><a href="test.html" class="active_link">Testing</a></li>
+            <li><a href="index.html" class="active_link">Home</a></li>
+            <li><a href="#how_it_works">How to play</a></li>
+            <li><a href="#team">Team</a></li>
+            <li><a href="test.html">Testing</a></li>
             <li><a href="notes.html">Notes</a></li>
+            <li><a href="leaderboard.html">Leaderboard</a></li>
             <li><a href="app.html" class="nav_cta">Play App</a></li>
           </ul>
         </nav>
@@ -61,7 +61,8 @@
                 <div class="probe_info">
                   <h2>API check</h2>
                   <p>
-                    Test live connection to <code>https://codecyprus.org/th/api/list</code>
+                    Test live connection to
+                    <code>https://codecyprus.org/th/api/list</code>
                   </p>
                 </div>
                 <button
@@ -181,7 +182,9 @@
                 <tbody>
                   <tr>
                     <td>Visibility of status</td>
-                    <td>Score, status message, and camera text update right away.</td>
+                    <td>
+                      Score, status message, and camera text update right away.
+                    </td>
                     <td><span class="status_pass">PASS</span></td>
                   </tr>
                   <tr>
@@ -196,12 +199,17 @@
                   </tr>
                   <tr>
                     <td>Error prevention</td>
-                    <td>Hunt selection and non-empty name required to start.</td>
+                    <td>
+                      Hunt selection and non-empty name required to start.
+                    </td>
                     <td><span class="status_pass">PASS</span></td>
                   </tr>
                   <tr>
                     <td>Minimalist design</td>
-                    <td>One card per step; leaderboard and QR stay hidden until needed.</td>
+                    <td>
+                      One card per step; leaderboard and QR stay hidden until
+                      needed.
+                    </td>
                     <td><span class="status_pass">PASS</span></td>
                   </tr>
                 </tbody>
@@ -263,11 +271,23 @@
         }
 
         tr.innerHTML =
-          "<td><code>" + functionName + "</code></td>" +
-          "<td><code>" + inputText + "</code></td>" +
-          "<td><code>" + String(expected) + "</code></td>" +
-          "<td><code>" + String(actual) + "</code></td>" +
-          '<td><span class="' + statusClass + '">' + statusText + "</span></td>";
+          "<td><code>" +
+          functionName +
+          "</code></td>" +
+          "<td><code>" +
+          inputText +
+          "</code></td>" +
+          "<td><code>" +
+          String(expected) +
+          "</code></td>" +
+          "<td><code>" +
+          String(actual) +
+          "</code></td>" +
+          '<td><span class="' +
+          statusClass +
+          '">' +
+          statusText +
+          "</span></td>";
 
         tbody.appendChild(tr);
       }
@@ -280,7 +300,13 @@
 
         const now = 1700000000000;
 
-        addTestRow(tbody, "cleanName", '"  Alex   A  "', "Alex A", cleanName("  Alex   A  "));
+        addTestRow(
+          tbody,
+          "cleanName",
+          '"  Alex   A  "',
+          "Alex A",
+          cleanName("  Alex   A  "),
+        );
         addTestRow(tbody, "cleanName", '"   "', "", cleanName("   "));
         addTestRow(tbody, "cleanName", "null", "", cleanName(null));
 
@@ -288,9 +314,27 @@
         const expiredHunt = { startsOn: now - 5000, endsOn: now - 1000 };
         const futureHunt = { startsOn: now + 1000, endsOn: now + 5000 };
 
-        addTestRow(tbody, "isActive", "active window", true, isActive(activeHunt, now));
-        addTestRow(tbody, "isActive", "expired hunt", false, isActive(expiredHunt, now));
-        addTestRow(tbody, "isActive", "future hunt", false, isActive(futureHunt, now));
+        addTestRow(
+          tbody,
+          "isActive",
+          "active window",
+          true,
+          isActive(activeHunt, now),
+        );
+        addTestRow(
+          tbody,
+          "isActive",
+          "expired hunt",
+          false,
+          isActive(expiredHunt, now),
+        );
+        addTestRow(
+          tbody,
+          "isActive",
+          "future hunt",
+          false,
+          isActive(futureHunt, now),
+        );
       }
 
       runUnitTests();

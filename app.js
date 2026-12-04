@@ -4,8 +4,11 @@ let lastLocationSent = 0;
 let currentRequiresLocation = false;
 let locationTimer = null;
 let watchId = null;
+let selectedHuntId = "";
+let availableHunts = [];
 
 const startButton = document.getElementById("startButton");
+const nameInput = document.getElementById("nameInput");
 const game = document.getElementById("game");
 const questionElement = document.getElementById("question");
 const answerForm = document.getElementById("answerForm");
@@ -13,9 +16,17 @@ const answerInput = document.getElementById("answer");
 const message = document.getElementById("message");
 const score = document.getElementById("score");
 const startScreen = document.getElementById("start_screen");
+const huntSelect = document.getElementById("huntSelect");
 const skipButton = document.getElementById("skipButton");
 const choices = document.getElementById("choices");
 const answerSubmit = answerForm.querySelector('button[type="submit"]');
+const leaderboard = document.getElementById("leaderboard");
+const qrSection = document.getElementById("qr_section");
+const qrPreview = document.getElementById("qrPreview");
+const qrResult = document.getElementById("qrResult");
+const startQrBtn = document.getElementById("startQrBtn");
+const stopQrBtn = document.getElementById("stopQrBtn");
+let qrScanner = null;
 
 document
   .getElementById("startForm")
@@ -38,22 +49,25 @@ answerForm.addEventListener("submit", async (event) => {
   answerInput.value = "";
 });
 
+huntSelect.addEventListener("change", () => {
+  selectedHuntId = huntSelect.value;
+});
+
 async function startGame() {
+  if (!selectedHuntId) {
+    message.textContent = "Please choose a hunt first";
+    return;
+  }
+
   try {
     const playerNameInput = document.getElementById("nameInput").value.trim();
     message.textContent = "Starting game...";
     startButton.disabled = true;
 
-    const response = await fetch("https://codecyprus.org/th/api/list");
-
-    const data = await response.json();
-    console.log(data);
-
-    const huntId = data.treasureHunts[0].uuid;
     const params = new URLSearchParams({
       player: playerNameInput || "Anonymous" + Math.floor(Math.random() * 1000),
       app: "Code Cyprus Treasure Hunt",
-      "treasure-hunt-id": huntId,
+      "treasure-hunt-id": selectedHuntId,
     });
 
     const res = await fetch(`https://codecyprus.org/th/api/start?${params}`);
@@ -100,8 +114,24 @@ async function getQuestion(session) {
   currentRequiresLocation = data.requiresLocation;
   questionElement.innerHTML = data.questionText;
   game.hidden = false;
+  if (!answerInput.hidden) {
+    answerInput.focus();
+  }
   skipButton.hidden = !data.canBeSkipped;
 }
+
+async function getQuizes() {
+  const res = await fetch("https://codecyprus.org/th/api/list");
+  const { treasureHunts } = await res.json();
+
+  for (const hunt of treasureHunts) {
+    const opt = document.createElement("option");
+    opt.value = hunt.uuid;
+    opt.textContent = hunt.name;
+    huntSelect.appendChild(opt);
+  }
+}
+
 
 async function sendAnswer(session, answer) {
   if (currentRequiresLocation) {
@@ -127,6 +157,7 @@ async function sendAnswer(session, answer) {
     return;
   }
   if (data.correct) {
+    message.textContent = "";
     if (data.completed) {
       await showFinalScore(session);
       return;
@@ -138,17 +169,204 @@ async function sendAnswer(session, answer) {
   }
 }
 
-async function showFinalScore(session) {
-  const params = new URLSearchParams({ session });
-  const response = await fetch(`https://codecyprus.org/th/api/score?${params}`);
+function createElement(tag, className, text) {
+  const element = document.createElement(tag);
+
+  if (className) {
+    element.className = className;
+  }
+
+  if (text !== undefined) {
+    element.textContent = text;
+  }
+
+  return element;
+}
+
+async function fetchLeaderboard(session) {
+  const url =
+    "https://codecyprus.org/th/api/leaderboard?session=" +
+    session +
+    "&sorted&limit=20";
+
+  const response = await fetch(url);
   const data = await response.json();
 
-  if (data.status === "OK") {
-    score.textContent = data.score;
-    message.textContent = `Game finished! Your score: ${data.score}`;
+  return data;
+}
+
+function buildLeaderboardHeader() {
+  const header = createElement("div", "leaderboard_header");
+
+  const titleBox = createElement("div");
+  const title = createElement("h2", "leaderboard_title", "Leaderboard");
+  const subtitle = createElement("p", "leaderboard_subtitle", "Top 20 players");
+  titleBox.appendChild(title);
+  titleBox.appendChild(subtitle);
+
+  const scoreBox = createElement("div", "final_score_badge");
+  const scoreLabel = createElement("span", "final_score_label", "Your final score");
+  const scoreValue = createElement("span", "final_score_value", score.textContent);
+  scoreBox.appendChild(scoreLabel);
+  scoreBox.appendChild(scoreValue);
+
+  header.appendChild(titleBox);
+  header.appendChild(scoreBox);
+
+  return header;
+}
+
+function buildTableHead() {
+  const thead = document.createElement("thead");
+  const row = document.createElement("tr");
+
+  row.appendChild(createElement("th", "", "Rank"));
+  row.appendChild(createElement("th", "", "Player"));
+  row.appendChild(createElement("th", "num", "Score"));
+  row.appendChild(createElement("th", "num", "Date"));
+
+  thead.appendChild(row);
+  return thead;
+}
+
+function formatDate(completionTime) {
+  if (!completionTime) {
+    return "N/A";
   }
+
+  return new Date(completionTime).toLocaleDateString();
+}
+
+function buildPlayerRow(player, rank, myName) {
+  const row = document.createElement("tr");
+  const playerName = String(player.player).trim();
+
+  if (rank <= 3) {
+    row.classList.add("rank_" + rank);
+  }
+
+  if (playerName.toLowerCase() === myName) {
+    row.classList.add("is_current_player");
+  }
+
+  const rankCell = createElement("td", "rank_cell", rank);
+  const nameCell = createElement("td", "", playerName);
+
+  const scoreCell = createElement("td", "num");
+  const scorePill = createElement("span", "score_pill", player.score);
+  scoreCell.appendChild(scorePill);
+
+  const dateCell = createElement("td", "num date_cell", formatDate(player.completionTime));
+
+  row.appendChild(rankCell);
+  row.appendChild(nameCell);
+  row.appendChild(scoreCell);
+  row.appendChild(dateCell);
+
+  return row;
+}
+
+function buildLeaderboardTable(players) {
+  const wrapper = createElement("div", "leaderboard_table_wrap");
+  const table = createElement("table", "leaderboard_table");
+  const tbody = document.createElement("tbody");
+  const myName = nameInput.value.trim().toLowerCase();
+
+  for (let i = 0; i < players.length; i++) {
+    const rank = i + 1;
+    const row = buildPlayerRow(players[i], rank, myName);
+    tbody.appendChild(row);
+  }
+
+  table.appendChild(buildTableHead());
+  table.appendChild(tbody);
+  wrapper.appendChild(table);
+
+  return wrapper;
+}
+
+function buildPlayAgainButton() {
+  const button = createElement("button", "btn_primary btn_block", "Play Another Hunt");
+  button.type = "button";
+
+  button.addEventListener("click", function () {
+    leaderboard.hidden = true;
+    if (qrSection) qrSection.hidden = true;
+    startScreen.hidden = false;
+  });
+
+  return button;
+}
+
+async function showFinalScore(session) {
+  stopLocationTracking();
+
+  const data = await fetchLeaderboard(session);
+
+  if (data.status !== "OK") {
+    message.textContent = "Could not fetch leaderboard";
+    return;
+  }
+
+  const players = data.leaderboard || [];
+  await updateScore(session);
+
+  leaderboard.innerHTML = "";
+  leaderboard.appendChild(buildLeaderboardHeader());
+
+  if (players.length === 0) {
+    leaderboard.appendChild(
+      createElement("p", "leaderboard_empty", "No scores recorded yet."),
+    );
+  } else {
+    leaderboard.appendChild(buildLeaderboardTable(players));
+  }
+
+  leaderboard.appendChild(buildPlayAgainButton());
+
+  leaderboard.hidden = false;
+  if (qrSection) qrSection.hidden = false;
   game.hidden = true;
   startButton.disabled = false;
+}
+
+if (startQrBtn && stopQrBtn) {
+  startQrBtn.addEventListener("click", startQrScanner);
+  stopQrBtn.addEventListener("click", stopQrScanner);
+}
+
+async function startQrScanner() {
+  if (typeof Instascan === "undefined") {
+    qrResult.textContent = "QR scanner library failed to load.";
+    return;
+  }
+  try {
+    qrScanner = new Instascan.Scanner({ video: qrPreview, mirror: false });
+    qrScanner.addListener("scan", (content) => {
+      qrResult.textContent = `Scanned QR: ${content}`;
+      stopQrScanner();
+    });
+    const cameras = await Instascan.Camera.getCameras();
+    if (cameras.length > 0) {
+      const backCam = cameras.find((c) => /back|rear|environment/i.test(c.name));
+      await qrScanner.start(backCam || cameras[0]);
+      startQrBtn.hidden = true;
+      stopQrBtn.hidden = false;
+      qrResult.textContent = "Camera active — point at a QR code.";
+    } else {
+      qrResult.textContent = "No camera found on this device.";
+    }
+  } catch (err) {
+    qrResult.textContent = `Camera error: ${err.message || err}`;
+  }
+}
+
+function stopQrScanner() {
+  if (qrScanner) {
+    qrScanner.stop();
+  }
+  startQrBtn.hidden = false;
+  stopQrBtn.hidden = true;
 }
 
 async function skipQuestion(session) {
@@ -162,6 +380,9 @@ async function skipQuestion(session) {
   }
 
   message.textContent = data.message || "Question skipped";
+  setTimeout(() => {
+    message.textContent = "";
+  }, 1500);
 
   if (data.completed) {
     await showFinalScore(session);
@@ -238,7 +459,7 @@ function renderAnswerControls(questionType) {
   answerInput.value = "";
 
   if (questionType === "BOOLEAN") {
-    showChoices(["true", "false"]);
+    showChoices(["True", "False"]);
   } else if (questionType === "MCQ") {
     showChoices(["A", "B", "C", "D"]);
   } else {
@@ -257,9 +478,16 @@ function showChoices(options) {
   options.forEach((option) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "btn_secondary";
+    button.className = "btn_primary";
     button.textContent = option;
     button.addEventListener("click", () => sendAnswer(session, option));
     choices.appendChild(button);
   });
+}
+
+nameInput.focus();
+getQuizes();
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
 }

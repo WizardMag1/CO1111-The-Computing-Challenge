@@ -104,7 +104,12 @@ async function getQuestion(session) {
 
   const data = await response.json();
   if (data.status !== "OK") {
-    message.textContent = data.errorMessages?.[0] || "Something went wrong";
+    const errorText = data.errorMessages?.[0] || "Something went wrong";
+    if (/completed/i.test(errorText)) {
+      await showFinalScore(session);
+      return;
+    }
+    message.textContent = errorText;
     return;
   }
   if (data.completed) {
@@ -325,10 +330,20 @@ async function showFinalScore(session) {
   stopLocationTracking();
   localStorage.removeItem("session");
 
+  // show a loader while the leaderboard is being fetched
+  message.textContent = "";
+  game.hidden = true;
+  leaderboard.innerHTML = "";
+  leaderboard.appendChild(createLoader("Loading leaderboard..."));
+  leaderboard.hidden = false;
+
   const data = await fetchLeaderboard(session);
 
   if (data.status !== "OK") {
+    leaderboard.innerHTML = "";
+    leaderboard.appendChild(buildPlayAgainButton());
     message.textContent = "Could not fetch leaderboard";
+    startButton.disabled = false;
     return;
   }
 
@@ -363,6 +378,8 @@ async function startQrScanner() {
     qrResult.textContent = "QR scanner library failed to load.";
     return;
   }
+  startQrBtn.disabled = true;
+  qrResult.replaceChildren(createLoader("Opening camera..."));
   try {
     qrScanner = new Instascan.Scanner({ video: qrPreview, mirror: false });
     qrScanner.addListener("scan", (content) => {
@@ -385,7 +402,23 @@ async function startQrScanner() {
   } catch (err) {
     qrPreview.hidden = true;
     qrResult.textContent = `Camera error: ${err.message || err}`;
+  } finally {
+    startQrBtn.disabled = false;
   }
+}
+
+function createLoader(text) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "loader_wrap";
+
+  const spinner = document.createElement("div");
+  spinner.className = "loader";
+
+  const label = document.createElement("span");
+  label.textContent = text;
+
+  wrapper.append(spinner, label);
+  return wrapper;
 }
 
 function stopQrScanner() {

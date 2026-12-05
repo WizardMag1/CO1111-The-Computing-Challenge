@@ -1,5 +1,5 @@
 /* CyberQuest Service Worker — Offline Shell Support */
-const CACHE_NAME = 'cyberquest-qr-v4';
+const CACHE_NAME = 'cyberquest-loader-v5';
 const SHELL_ASSETS = [
   './',
   './index.html',

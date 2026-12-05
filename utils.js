@@ -3,15 +3,13 @@ function cleanName(name) {
     return "";
   }
 
-  // Remove spaces at the start and end
-  let trimmed = name.trim();
+  // Keep only letters, numbers and spaces
+  let cleaned = name.replace(/[^\p{L}\p{N} ]/gu, "");
 
-  // Replace multiple spaces with a single space
-  while (trimmed.includes("  ")) {
-    trimmed = trimmed.replace("  ", " ");
-  }
+  // Replace multiple spaces with a single space and trim the ends
+  cleaned = cleaned.replace(/ {2,}/g, " ").trim();
 
-  return trimmed;
+  return cleaned;
 }
 
 function isActive(hunt, nowMs) {

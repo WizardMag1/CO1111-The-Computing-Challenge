@@ -239,7 +239,7 @@ function formatDate(completionTime) {
 
 function buildPlayerRow(player, rank, myName) {
   const row = document.createElement("tr");
-  const playerName = String(player.player).trim();
+const playerName = cleanName(String(player.player)) || "Unknown Player";
 
   if (rank <= 3) {
     row.classList.add("rank_" + rank);

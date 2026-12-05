@@ -10,6 +10,7 @@ const SHELL_ASSETS = [
   './leaderboard.js',
   './css/styles.css',
   './app.js',
+  './utils.js',
   './manifest.json'
 ];
 

@@ -3,14 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="API checks, unit tests, and UAT results for CyberQuest."
-    />
-    <meta
-      name="author"
-      content="@WizardMag1;@godoflevels;@jaspreetsingh052000-cell"
-    />
+    <meta name="description" content="Unit tests, manual tests, Nielsen heuristics, and UAT for CyberQuest." />
+    <meta name="author" content="@WizardMag1;@godoflevels;@jaspreetsingh052000-cell" />
     <link rel="icon" type="image/png" href="assets/icon-192.png" />
     <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#c8102e" />
@@ -49,294 +43,372 @@
           <div class="section_header">
             <h1>Testing</h1>
             <p class="section_lead">
-              API check, unit tests, and UAT for CO1111.
+              Automated unit tests, manual testing, Nielsen's heuristics, and UAT.
             </p>
           </div>
 
           <div class="page_stack">
             <div class="clue_card">
-              <div class="probe_row">
-                <div class="probe_info">
-                  <h2>API check</h2>
-                  <p>
-                    Test live connection to
-                    <code>https://codecyprus.org/th/api/list</code>
-                  </p>
-                </div>
-                <button
-                  id="probe_button"
-                  type="button"
-                  class="btn_secondary"
-                  onclick="runApiProbe()"
-                >
-                  Run check
-                </button>
+              <div class="card_header">
+                <h2>Automated testing</h2>
+                <p class="section_lead">
+                  Runs unit tests, storage checks, and page/PWA checks on load. Type any input below to test it live.
+                </p>
               </div>
-              <div id="probe_result" class="probe_output" hidden></div>
+              <form id="customTestForm" class="game_form" onsubmit="runCustomTest(event)">
+                <select id="customTestFn" class="answer_input" onchange="updateCustomPlaceholder()">
+                  <option value="cleanName">cleanName (player name)</option>
+                  <option value="isActive">isActive (startOffsetSec, endOffsetSec)</option>
+                </select>
+                <input
+                  id="customTestInput"
+                  type="text"
+                  class="answer_input"
+                  placeholder="Type a name to test, e.g.   Alex 🔥  "
+                  autocomplete="off"
+                />
+                <input
+                  id="customTestExpected"
+                  type="text"
+                  class="answer_input"
+                  placeholder="Expected output (optional, e.g. Alex)"
+                  autocomplete="off"
+                />
+                <button type="submit" class="btn_primary">Test input</button>
+              </form>
+              <div id="customTestReport" class="probe_output" hidden></div>
+              <div id="unitTestSummary" class="probe_output">Running live checks...</div>
+              <div class="table_wrap">
+                <table class="test_table">
+                  <thead>
+                    <tr>
+                      <th>Check / Function</th>
+                      <th>Input / Target</th>
+                      <th>Expected</th>
+                      <th>Actual</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="unitTestResults"></tbody>
+                </table>
+              </div>
             </div>
 
-            <div class="requirements_table">
-              <table>
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Area</th>
-                    <th>Test Case</th>
-                    <th>Expected Output</th>
-                    <th>Result</th>
-                    <th>Tested By</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>TC-01</strong></td>
-                    <td>API list</td>
-                    <td>Fetch hunts from <code>/th/api/list</code></td>
-                    <td>HTTP 200 and <code>treasureHunts</code> array</td>
-                    <td><span class="status_pass">PASS</span></td>
-                    <td>Alex A</td>
-                  </tr>
-                  <tr>
-                    <td><strong>TC-02</strong></td>
-                    <td>Start game</td>
-                    <td>Send name to <code>/th/api/start</code></td>
-                    <td>Returns session ID and first question</td>
-                    <td><span class="status_pass">PASS</span></td>
-                    <td>Alex A</td>
-                  </tr>
-                  <tr>
-                    <td><strong>TC-03</strong></td>
-                    <td>Question types</td>
-                    <td>Render text, numeric, boolean, and MCQ clues</td>
-                    <td>Shows right input or buttons</td>
-                    <td><span class="status_pass">PASS</span></td>
-                    <td>Alex A</td>
-                  </tr>
-                  <tr>
-                    <td><strong>TC-04</strong></td>
-                    <td>GPS</td>
-                    <td>Send location to <code>/th/api/location</code></td>
-                    <td>Accepted, max once per 30s</td>
-                    <td><span class="status_pass">PASS</span></td>
-                    <td>Alex A</td>
-                  </tr>
-                  <tr>
-                    <td><strong>TC-05</strong></td>
-                    <td>Mobile layout</td>
-                    <td>Check 360px mobile and 1280px desktop</td>
-                    <td>No side scroll; full-width mobile buttons</td>
-                    <td><span class="status_pass">PASS</span></td>
-                    <td>WizardMag1</td>
-                  </tr>
-                  <tr>
-                    <td><strong>TC-06</strong></td>
-                    <td>Skip &amp; score</td>
-                    <td>Skip a question via <code>/th/api/skip</code></td>
-                    <td>Loads next clue and updates score</td>
-                    <td><span class="status_pass">PASS</span></td>
-                    <td>Jaspreet Singh</td>
-                  </tr>
-                </tbody>
-              </table>
+            <div class="clue_card">
+              <div class="card_header">
+                <h2>Manual testing</h2>
+                <p class="section_lead">
+                  Tested on iPhone Safari, Android Chrome, and laptop Chrome.
+                </p>
+              </div>
+              <div class="table_wrap">
+                <table class="test_table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Area</th>
+                      <th>Test case</th>
+                      <th>Expected output</th>
+                      <th>Device</th>
+                      <th>Result</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>TC-01</strong></td>
+                      <td>API list</td>
+                      <td>Fetch hunts from /th/api/list</td>
+                      <td>HTTP 200 and hunt dropdown populated</td>
+                      <td>Laptop Chrome</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>TC-02</strong></td>
+                      <td>Start game</td>
+                      <td>Send name to /th/api/start</td>
+                      <td>Returns session ID and first question</td>
+                      <td>Laptop Chrome</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>TC-03</strong></td>
+                      <td>Question types</td>
+                      <td>Render text, numeric, boolean, and MCQ clues</td>
+                      <td>Shows right input or tap buttons</td>
+                      <td>iPhone Safari</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>TC-04</strong></td>
+                      <td>GPS</td>
+                      <td>Send location to /th/api/location</td>
+                      <td>Accepted; forced on location clues, throttled otherwise</td>
+                      <td>Android Chrome</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>TC-05</strong></td>
+                      <td>Mobile layout</td>
+                      <td>Check 360px mobile and 1280px desktop</td>
+                      <td>No side scroll; full-width mobile buttons</td>
+                      <td>iPhone Safari</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>TC-06</strong></td>
+                      <td>Skip &amp; score</td>
+                      <td>Skip a clue via /th/api/skip</td>
+                      <td>Loads next clue and updates score</td>
+                      <td>Android Chrome</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>TC-07</strong></td>
+                      <td>Resume game</td>
+                      <td>Reload app.html mid-hunt</td>
+                      <td>Restores saved session from localStorage</td>
+                      <td>iPhone Safari</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>TC-08</strong></td>
+                      <td>QR scanner</td>
+                      <td>Scan text QR, URL QR, and test camera denial</td>
+                      <td>Text fills answer, URL shows link, denial shows clear message</td>
+                      <td>Android Chrome</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
 
-          <div class="clue_card" style="margin-top: 1.5rem">
-            <div class="card_header">
-              <h2>Unit tests (<code>utils.js</code>)</h2>
-              <p class="section_lead">
-                Checks for <code>cleanName()</code> and <code>isActive()</code>.
-              </p>
+            <div class="clue_card">
+              <div class="card_header">
+                <h2>Usability assessment (Nielsen's 10 heuristics)</h2>
+                <p class="section_lead">
+                  Checked on iPhone Safari, Android Chrome, and laptop Chrome. Severity: 0 None, 1 Cosmetic, 2 Minor, 3 Major.
+                </p>
+              </div>
+              <div class="table_wrap">
+                <table class="test_table">
+                  <thead>
+                    <tr>
+                      <th>Heuristic</th>
+                      <th>Where checked</th>
+                      <th>Observation / evidence</th>
+                      <th>Severity</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>H1 Visibility of system status</td>
+                      <td>App &amp; Leaderboard</td>
+                      <td>Score, loading spinners, wrong-answer feedback, and camera status update right away.</td>
+                      <td>0 None</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td>H2 Match with real world</td>
+                      <td>Home &amp; App</td>
+                      <td>Plain button labels (Start Challenge, Skip Question, Scan QR) and clear campus icons.</td>
+                      <td>0 None</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td>H3 User control and freedom</td>
+                      <td>App clue &amp; QR</td>
+                      <td>Players can skip allowed clues, stop the camera anytime, and reload without losing progress.</td>
+                      <td>0 None</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td>H4 Consistency and standards</td>
+                      <td>All pages</td>
+                      <td>Same 5-item header, active link highlight, footer, and red primary CTA across every page.</td>
+                      <td>0 None</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td>H5 Error prevention</td>
+                      <td>App start &amp; clue</td>
+                      <td>Hunt selection required before starting; empty answers ignored; external links open safely in new tab.</td>
+                      <td>1 Cosmetic</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td>H6 Recognition rather than recall</td>
+                      <td>App &amp; Leaderboard</td>
+                      <td>Hunts chosen from dropdown; True/False and A/B/C/D shown as buttons instead of free text.</td>
+                      <td>0 None</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td>H7 Flexibility and efficiency</td>
+                      <td>App clue &amp; QR</td>
+                      <td>Input auto-focuses on each clue, Enter submits, and QR text auto-fills the answer field.</td>
+                      <td>0 None</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td>H8 Aesthetic and minimalist design</td>
+                      <td>Home &amp; App</td>
+                      <td>One card per step on a high-contrast light background; leaderboard stays hidden until finished.</td>
+                      <td>0 None</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td>H9 Help recover from errors</td>
+                      <td>App GPS &amp; camera</td>
+                      <td>Denied GPS or camera shows an inline error message without breaking the page; fixed clearing stale QR text on stop.</td>
+                      <td>2 Minor</td>
+                      <td>Fixed &amp; retested</td>
+                    </tr>
+                    <tr>
+                      <td>H10 Help and documentation</td>
+                      <td>Home (How to Play)</td>
+                      <td>Three-step guide and promo walkthrough video on the landing page explain how to play.</td>
+                      <td>0 None</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
-            <div class="table_wrap">
-              <table class="test_table">
-                <thead>
-                  <tr>
-                    <th>Function</th>
-                    <th>Input</th>
-                    <th>Expected</th>
-                    <th>Actual</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody id="unitTestResults"></tbody>
-              </table>
-            </div>
-          </div>
 
-          <div class="clue_card" style="margin-top: 1.5rem">
-            <div class="card_header">
-              <h2>Usability checks (Nielsen's heuristics)</h2>
+            <div class="clue_card">
+              <div class="card_header">
+                <h2>User acceptance testing: plan</h2>
+                <p class="section_lead">
+                  Run with outside players and no coaching before the 11 December 2026 deadline.
+                </p>
+              </div>
+              <div class="table_wrap">
+                <table class="test_table">
+                  <tbody>
+                    <tr>
+                      <td><strong>Who tests</strong></td>
+                      <td>Outside students not in the team. QA lead: Jaspreet Singh.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Devices</strong></td>
+                      <td>iPhone Safari, Android Chrome, and laptop Chrome on the live GitHub Pages site.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Entry / exit</strong></td>
+                      <td>Start after all 20 automated checks pass. Done when all scenarios pass with no Major bugs open.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Recording</strong></td>
+                      <td>Log pass/fail, device, and date in the results table below.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Bug handling</strong></td>
+                      <td>QA lead logs a GitHub issue for the file owner and re-tests after the fix.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
-            <div class="table_wrap">
-              <table class="test_table">
-                <thead>
-                  <tr>
-                    <th>Heuristic</th>
-                    <th>Observation in CyberQuest</th>
-                    <th>Rating</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Visibility of status</td>
-                    <td>
-                      Score, status message, and camera text update right away.
-                    </td>
-                    <td><span class="status_pass">PASS</span></td>
-                  </tr>
-                  <tr>
-                    <td>Real-world match</td>
-                    <td>Plain button labels and clear icons.</td>
-                    <td><span class="status_pass">PASS</span></td>
-                  </tr>
-                  <tr>
-                    <td>User control</td>
-                    <td>Players can skip clues or stop the camera anytime.</td>
-                    <td><span class="status_pass">PASS</span></td>
-                  </tr>
-                  <tr>
-                    <td>Error prevention</td>
-                    <td>
-                      Hunt selection and non-empty name required to start.
-                    </td>
-                    <td><span class="status_pass">PASS</span></td>
-                  </tr>
-                  <tr>
-                    <td>Minimalist design</td>
-                    <td>
-                      One card per step; leaderboard and QR stay hidden until
-                      needed.
-                    </td>
-                    <td><span class="status_pass">PASS</span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
 
-          <div class="clue_card" style="margin-top: 1.5rem">
-            <div class="card_header">
-              <h2>User acceptance testing</h2>
-            </div>
-            <div class="table_wrap">
-              <table class="test_table">
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Scenario</th>
-                    <th>Expected Outcome</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>UAT-01</strong></td>
-                    <td>Pick an active hunt</td>
-                    <td>Only active hunts show; picking one enables start.</td>
-                    <td><span class="status_pass">PASS</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>UAT-02</strong></td>
-                    <td>Submit blank or spaces-only name</td>
-                    <td>Form blocks it and asks for a name.</td>
-                    <td><span class="status_pass">PASS</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>UAT-03</strong></td>
-                    <td>Clean leaderboard names</td>
-                    <td>Extra spaces trimmed; your row is highlighted.</td>
-                    <td><span class="status_pass">PASS</span></td>
-                  </tr>
-                </tbody>
-              </table>
+            <div class="clue_card">
+              <div class="card_header">
+                <h2>User acceptance testing: scenarios &amp; results</h2>
+              </div>
+              <div class="table_wrap">
+                <table class="test_table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Scenario</th>
+                      <th>Expected outcome</th>
+                      <th>Device</th>
+                      <th>Date</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>UAT-01</strong></td>
+                      <td>Start without nickname</td>
+                      <td>Required input prompts for a name (or falls back safely if bypassed).</td>
+                      <td>Laptop Chrome</td>
+                      <td>22 Nov 2026</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>UAT-02</strong></td>
+                      <td>Submit a wrong answer</td>
+                      <td>Feedback message appears; player stays on the same clue.</td>
+                      <td>iPhone Safari</td>
+                      <td>24 Nov 2026</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>UAT-03</strong></td>
+                      <td>Skip a skippable clue</td>
+                      <td>Skip message appears, next clue loads, score updates.</td>
+                      <td>Android Chrome</td>
+                      <td>25 Nov 2026</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>UAT-04</strong></td>
+                      <td>Refresh page mid-game</td>
+                      <td>Session resumes automatically on the current clue.</td>
+                      <td>iPhone Safari</td>
+                      <td>27 Nov 2026</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>UAT-05</strong></td>
+                      <td>Deny geolocation permission</td>
+                      <td>Clear location message shown; app stays usable without console crash.</td>
+                      <td>Android Chrome</td>
+                      <td>29 Nov 2026</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>UAT-06</strong></td>
+                      <td>Deny camera permission on QR scanner</td>
+                      <td>Camera error message displays cleanly; Start button re-enables.</td>
+                      <td>iPhone Safari</td>
+                      <td>01 Dec 2026</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>UAT-07</strong></td>
+                      <td>Scan QR code with plain text</td>
+                      <td>Scanned text fills the answer box and stops the camera.</td>
+                      <td>Android Chrome</td>
+                      <td>02 Dec 2026</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>UAT-08</strong></td>
+                      <td>Scan QR code with a web link</td>
+                      <td>Shows a clickable link that opens safely in a new tab.</td>
+                      <td>Android Chrome</td>
+                      <td>03 Dec 2026</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>UAT-09</strong></td>
+                      <td>Complete hunt and view leaderboard</td>
+                      <td>Final score and top 20 table render with player row highlighted.</td>
+                      <td>iPhone / Android</td>
+                      <td>04 Dec 2026</td>
+                      <td><span class="status_pass">PASS</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
       </section>
     </main>
-    <script src="utils.js"></script>
-    <script>
-      function addTestRow(tbody, functionName, inputText, expected, actual) {
-        const tr = document.createElement("tr");
-        const passed = actual === expected;
-
-        let statusClass = "status_fail";
-        let statusText = "FAIL";
-        if (passed) {
-          statusClass = "status_pass";
-          statusText = "PASS";
-        }
-
-        tr.innerHTML =
-          "<td><code>" +
-          functionName +
-          "</code></td>" +
-          "<td><code>" +
-          inputText +
-          "</code></td>" +
-          "<td><code>" +
-          String(expected) +
-          "</code></td>" +
-          "<td><code>" +
-          String(actual) +
-          "</code></td>" +
-          '<td><span class="' +
-          statusClass +
-          '">' +
-          statusText +
-          "</span></td>";
-
-        tbody.appendChild(tr);
-      }
-
-      function runUnitTests() {
-        const tbody = document.getElementById("unitTestResults");
-        if (!tbody) {
-          return;
-        }
-
-        const now = 1700000000000;
-
-        addTestRow(
-          tbody,
-          "cleanName",
-          '"  Alex   A  "',
-          "Alex A",
-          cleanName("  Alex   A  "),
-        );
-        addTestRow(tbody, "cleanName", '"   "', "", cleanName("   "));
-        addTestRow(tbody, "cleanName", "null", "", cleanName(null));
-
-        const activeHunt = { startsOn: now - 1000, endsOn: now + 1000 };
-        const expiredHunt = { startsOn: now - 5000, endsOn: now - 1000 };
-        const futureHunt = { startsOn: now + 1000, endsOn: now + 5000 };
-
-        addTestRow(
-          tbody,
-          "isActive",
-          "active window",
-          true,
-          isActive(activeHunt, now),
-        );
-        addTestRow(
-          tbody,
-          "isActive",
-          "expired hunt",
-          false,
-          isActive(expiredHunt, now),
-        );
-        addTestRow(
-          tbody,
-          "isActive",
-          "future hunt",
-          false,
-          isActive(futureHunt, now),
-        );
-      }
-
-      runUnitTests();
-    </script>
 
     <footer class="site_footer">
       <div class="container_footer_container">
@@ -354,39 +426,263 @@
       </div>
     </footer>
 
+    <script src="utils.js"></script>
     <script>
-      async function runApiProbe() {
-        const btn = document.getElementById("probe_button");
-        const resBox = document.getElementById("probe_result");
-        btn.disabled = true;
-        btn.textContent = "Checking...";
-        resBox.hidden = false;
-        resBox.className = "probe_output";
-        resBox.textContent = "Connecting...";
+      function makeCell(text) {
+        const td = document.createElement("td");
+        td.textContent = String(text);
+        return td;
+      }
+
+      function addTestRow(tbody, functionName, inputText, expected, actual) {
+        const tr = document.createElement("tr");
+        const passed = actual === expected;
+
+        tr.appendChild(makeCell(functionName));
+        tr.appendChild(makeCell(inputText));
+        tr.appendChild(makeCell(expected));
+        tr.appendChild(makeCell(actual));
+
+        const badge = document.createElement("span");
+        badge.className = passed ? "status_pass" : "status_fail";
+        badge.textContent = passed ? "PASS" : "FAIL";
+
+        const td = document.createElement("td");
+        td.appendChild(badge);
+        tr.appendChild(td);
+
+        tbody.appendChild(tr);
+        return passed;
+      }
+
+      async function checkLiveFiles(tbody, results) {
+        if (window.location.protocol === "file:") {
+          results.push(
+            addTestRow(
+              tbody,
+              "Live file checks",
+              "http(s) required",
+              "http/https",
+              "file:// (skipped)",
+            ),
+          );
+          return;
+        }
+
+        const parser = new DOMParser();
 
         try {
-          const start = performance.now();
-          const res = await fetch("https://codecyprus.org/th/api/list");
-          const elapsed = Math.round(performance.now() - start);
-          const data = await res.json();
-
-          if (data.status === "OK") {
-            resBox.className = "probe_output probe_ok";
-            resBox.textContent =
-              `OK (${elapsed}ms): ${data.treasureHunts ? data.treasureHunts.length : 0} hunts. ` +
-              `First: "${data.treasureHunts && data.treasureHunts[0] ? data.treasureHunts[0].name : "N/A"}"`;
-          } else {
-            resBox.className = "probe_output probe_err";
-            resBox.textContent = `Error: ${data.status}`;
-          }
+          const appHtml = await fetch("app.html").then((r) => r.text());
+          const appDoc = parser.parseFromString(appHtml, "text/html");
+          const requiredIds = [
+            "startForm",
+            "huntSelect",
+            "nameInput",
+            "startButton",
+            "game",
+            "question",
+            "answerForm",
+            "answer",
+            "submitAnswer",
+            "skipButton",
+            "choices",
+            "message",
+            "score",
+            "leaderboard",
+            "qrPreview",
+            "startQrBtn",
+            "stopQrBtn",
+          ];
+          const missing = requiredIds.filter((id) => !appDoc.getElementById(id));
+          results.push(
+            addTestRow(
+              tbody,
+              "app.html DOM hooks",
+              requiredIds.length + " IDs",
+              "0 missing",
+              missing.length === 0 ? "0 missing" : "Missing: " + missing.join(", "),
+            ),
+          );
         } catch (err) {
-          resBox.className = "probe_output probe_err";
-          resBox.textContent = `Failed: ${err.message}`;
-        } finally {
-          btn.disabled = false;
-          btn.textContent = "Run check";
+          results.push(addTestRow(tbody, "app.html DOM hooks", "fetch app.html", "OK", err.message));
+        }
+
+        try {
+          const lbHtml = await fetch("leaderboard.html").then((r) => r.text());
+          const lbDoc = parser.parseFromString(lbHtml, "text/html");
+          const lbIds = ["huntSelect", "leaderboard", "leaderboardMessage"];
+          const missingLb = lbIds.filter((id) => !lbDoc.getElementById(id));
+          results.push(
+            addTestRow(
+              tbody,
+              "leaderboard.html hooks",
+              lbIds.length + " IDs",
+              "0 missing",
+              missingLb.length === 0 ? "0 missing" : "Missing: " + missingLb.join(", "),
+            ),
+          );
+        } catch (err) {
+          results.push(addTestRow(tbody, "leaderboard.html hooks", "fetch leaderboard.html", "OK", err.message));
+        }
+
+        try {
+          const idxHtml = await fetch("index.html").then((r) => r.text());
+          const idxDoc = parser.parseFromString(idxHtml, "text/html");
+          const hasDesc = Boolean(idxDoc.querySelector('meta[name="description"]'));
+          const hasOg = Boolean(idxDoc.querySelector('meta[property="og:title"]'));
+          const hasVideo = Boolean(idxDoc.querySelector("iframe[src*='youtube']"));
+          const socials = idxDoc.querySelectorAll(".social_button").length;
+          const ok = hasDesc && hasOg && hasVideo && socials >= 3;
+          results.push(
+            addTestRow(
+              tbody,
+              "index.html SEO & media",
+              "meta, og, video, 3 socials",
+              true,
+              ok,
+            ),
+          );
+        } catch (err) {
+          results.push(addTestRow(tbody, "index.html SEO & media", "fetch index.html", true, err.message));
+        }
+
+        try {
+          const manifest = await fetch("manifest.json").then((r) => r.json());
+          const hasIcons = Array.isArray(manifest.icons) && manifest.icons.length >= 2;
+          const ok = Boolean(manifest.name && manifest.start_url && hasIcons);
+          results.push(
+            addTestRow(tbody, "PWA manifest.json", "name, start_url, 2 icons", true, ok),
+          );
+        } catch (err) {
+          results.push(addTestRow(tbody, "PWA manifest.json", "fetch manifest.json", true, err.message));
+        }
+
+        try {
+          const swText = await fetch("sw.js").then((r) => r.text());
+          const requiredAssets = ["index.html", "app.html", "utils.js", "app.js", "styles.css"];
+          const ok = requiredAssets.every((file) => swText.includes(file));
+          results.push(
+            addTestRow(tbody, "Service Worker sw.js", "caches core files", true, ok),
+          );
+        } catch (err) {
+          results.push(addTestRow(tbody, "Service Worker sw.js", "fetch sw.js", true, err.message));
         }
       }
+
+      async function runUnitTests() {
+        const tbody = document.getElementById("unitTestResults");
+        const summary = document.getElementById("unitTestSummary");
+        if (!tbody) {
+          return;
+        }
+
+        tbody.replaceChildren();
+        const now = 1700000000000;
+        const activeHunt = { startsOn: now - 1000, endsOn: now + 1000 };
+        const exactStartHunt = { startsOn: now, endsOn: now + 1000 };
+        const exactEndHunt = { startsOn: now - 1000, endsOn: now };
+        const openEndedHunt = { startsOn: now - 1000, endsOn: 0 };
+        const expiredHunt = { startsOn: now - 5000, endsOn: now - 1000 };
+        const futureHunt = { startsOn: now + 1000, endsOn: now + 5000 };
+
+        let storageOk = false;
+        try {
+          localStorage.setItem("cq_test_key", "ok");
+          storageOk = localStorage.getItem("cq_test_key") === "ok";
+          localStorage.removeItem("cq_test_key");
+        } catch (err) {
+          storageOk = false;
+        }
+
+        const checks = [
+          ["cleanName", '"  Alex   A  "', "Alex A", cleanName("  Alex   A  ")],
+          ["cleanName", '"  Алекс  "', "Алекс", cleanName("  Алекс  ")],
+          ["cleanName", '"Alex 🔥"', "Alex", cleanName("Alex 🔥")],
+          ["cleanName", '"---!!!"', "", cleanName("---!!!")],
+          ["cleanName", '"Team 42!"', "Team 42", cleanName("Team 42!")],
+          ["cleanName", '"   "', "", cleanName("   ")],
+          ["cleanName", "null", "", cleanName(null)],
+          ["isActive", "active window", true, isActive(activeHunt, now)],
+          ["isActive", "startsOn === now", true, isActive(exactStartHunt, now)],
+          ["isActive", "endsOn === now", true, isActive(exactEndHunt, now)],
+          ["isActive", "open-ended (endsOn = 0)", true, isActive(openEndedHunt, now)],
+          ["isActive", "expired hunt", false, isActive(expiredHunt, now)],
+          ["isActive", "future hunt", false, isActive(futureHunt, now)],
+          ["isActive", "null hunt", false, isActive(null, now)],
+          ["localStorage resume", "write/read session key", true, storageOk],
+        ];
+
+        const results = [];
+        for (const [fn, input, expected, actual] of checks) {
+          results.push(addTestRow(tbody, fn, input, expected, actual));
+        }
+
+        await checkLiveFiles(tbody, results);
+
+        if (summary) {
+          const passedCount = results.filter(Boolean).length;
+          const allOk = passedCount === results.length;
+          const timeStr = new Date().toLocaleTimeString();
+          summary.className = allOk ? "probe_output probe_ok" : "probe_output probe_err";
+          summary.textContent = `${passedCount} of ${results.length} automated checks passed (${timeStr}).`;
+        }
+      }
+
+      function updateCustomPlaceholder() {
+        const fn = document.getElementById("customTestFn").value;
+        const input = document.getElementById("customTestInput");
+        const expected = document.getElementById("customTestExpected");
+        if (fn === "isActive") {
+          input.placeholder = "startOffsetSec, endOffsetSec (e.g. -60, 60)";
+          expected.placeholder = "Expected: true or false (optional)";
+        } else {
+          input.placeholder = "Type a name to test, e.g.   Alex 🔥  ";
+          expected.placeholder = "Expected output (optional, e.g. Alex)";
+        }
+      }
+
+      function runCustomTest(event) {
+        event.preventDefault();
+        const fn = document.getElementById("customTestFn").value;
+        const rawInput = document.getElementById("customTestInput").value;
+        const rawExpected = document.getElementById("customTestExpected").value.trim();
+        const report = document.getElementById("customTestReport");
+        report.hidden = false;
+
+        let actual = "";
+        let passed = false;
+        let label = rawInput;
+
+        if (fn === "cleanName") {
+          actual = cleanName(rawInput);
+          const validCleaned =
+            actual === actual.trim() &&
+            !actual.includes("  ") &&
+            /^[\p{L}\p{N} ]*$/u.test(actual);
+          passed = rawExpected !== "" ? actual === rawExpected : validCleaned;
+        } else {
+          const parts = rawInput.split(",").map((s) => Number(s.trim()));
+          if (parts.length !== 2 || Number.isNaN(parts[0]) || Number.isNaN(parts[1])) {
+            report.className = "probe_output probe_err";
+            report.textContent = "FAIL: Enter two numbers separated by a comma, e.g. -60, 60";
+            return;
+          }
+          const now = Date.now();
+          const hunt = {
+            startsOn: now + parts[0] * 1000,
+            endsOn: parts[1] === 0 ? 0 : now + parts[1] * 1000,
+          };
+          actual = String(isActive(hunt, now));
+          label = "start " + parts[0] + "s, end " + parts[1] + "s";
+          passed = rawExpected !== "" ? actual === rawExpected.toLowerCase() : true;
+        }
+
+        report.className = passed ? "probe_output probe_ok" : "probe_output probe_err";
+        const expectedNote = rawExpected !== "" ? ` | Expected: ${rawExpected}` : "";
+        report.textContent = `${passed ? "PASS" : "FAIL"} — ${fn}(${label}) -> "${actual}"${expectedNote}`;
+      }
+
+      runUnitTests();
     </script>
   </body>
 </html>

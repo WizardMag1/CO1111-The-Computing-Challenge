@@ -114,6 +114,7 @@ async function getQuestion(session) {
   renderAnswerControls(data.questionType);
   currentRequiresLocation = data.requiresLocation;
   questionElement.innerHTML = data.questionText;
+  // to make all links in the question open in a new tab and be safe
   questionElement.querySelectorAll("a").forEach((a) => {
     a.target = "_blank";
     a.rel = "noopener noreferrer";

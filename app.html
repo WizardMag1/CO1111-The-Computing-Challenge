@@ -102,6 +102,31 @@
           >
             Skip Question
           </button>
+          <div id="qr_section" class="qr_controls">
+            <button
+              type="button"
+              id="startQrBtn"
+              class="btn_secondary btn_block"
+            >
+              Scan QR code
+            </button>
+            <button
+              type="button"
+              id="stopQrBtn"
+              class="btn_secondary btn_block"
+              hidden
+            >
+              Stop camera
+            </button>
+            <video
+              id="qrPreview"
+              class="qr_video"
+              playsinline
+              muted
+              hidden
+            ></video>
+            <p id="qrResult" class="feedback_banner"></p>
+          </div>
         </form>
       </div>
 
@@ -124,6 +149,7 @@
       </div>
     </footer>
 
+    <script src="https://cdn.jsdelivr.net/gh/schmich/instascan-builds@master/instascan.min.js"></script>
     <script src="utils.js"></script>
     <script src="app.js"></script>
   </body>

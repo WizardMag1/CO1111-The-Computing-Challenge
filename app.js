@@ -114,6 +114,10 @@ async function getQuestion(session) {
   renderAnswerControls(data.questionType);
   currentRequiresLocation = data.requiresLocation;
   questionElement.innerHTML = data.questionText;
+  questionElement.querySelectorAll("a").forEach((a) => {
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+  });
   game.hidden = false;
   if (!answerInput.hidden) {
     answerInput.focus();
@@ -132,7 +136,6 @@ async function getQuizes() {
     huntSelect.appendChild(opt);
   }
 }
-
 
 async function sendAnswer(session, answer) {
   if (currentRequiresLocation) {
@@ -208,8 +211,16 @@ function buildLeaderboardHeader() {
   titleBox.appendChild(subtitle);
 
   const scoreBox = createElement("div", "final_score_badge");
-  const scoreLabel = createElement("span", "final_score_label", "Your final score");
-  const scoreValue = createElement("span", "final_score_value", score.textContent);
+  const scoreLabel = createElement(
+    "span",
+    "final_score_label",
+    "Your final score",
+  );
+  const scoreValue = createElement(
+    "span",
+    "final_score_value",
+    score.textContent,
+  );
   scoreBox.appendChild(scoreLabel);
   scoreBox.appendChild(scoreValue);
 
@@ -242,7 +253,7 @@ function formatDate(completionTime) {
 
 function buildPlayerRow(player, rank, myName) {
   const row = document.createElement("tr");
-const playerName = cleanName(String(player.player)) || "Unknown Player";
+  const playerName = cleanName(String(player.player)) || "Unknown Player";
 
   if (rank <= 3) {
     row.classList.add("rank_" + rank);
@@ -259,7 +270,11 @@ const playerName = cleanName(String(player.player)) || "Unknown Player";
   const scorePill = createElement("span", "score_pill", player.score);
   scoreCell.appendChild(scorePill);
 
-  const dateCell = createElement("td", "num date_cell", formatDate(player.completionTime));
+  const dateCell = createElement(
+    "td",
+    "num date_cell",
+    formatDate(player.completionTime),
+  );
 
   row.appendChild(rankCell);
   row.appendChild(nameCell);
@@ -289,12 +304,15 @@ function buildLeaderboardTable(players) {
 }
 
 function buildPlayAgainButton() {
-  const button = createElement("button", "btn_primary btn_block", "Play Another Hunt");
+  const button = createElement(
+    "button",
+    "btn_primary btn_block",
+    "Play Another Hunt",
+  );
   button.type = "button";
 
   button.addEventListener("click", function () {
     leaderboard.hidden = true;
-    if (qrSection) qrSection.hidden = true;
     startScreen.hidden = false;
   });
 
@@ -302,6 +320,7 @@ function buildPlayAgainButton() {
 }
 
 async function showFinalScore(session) {
+  stopQrScanner();
   stopLocationTracking();
   localStorage.removeItem("session");
 
@@ -329,7 +348,6 @@ async function showFinalScore(session) {
   leaderboard.appendChild(buildPlayAgainButton());
 
   leaderboard.hidden = false;
-  if (qrSection) qrSection.hidden = false;
   game.hidden = true;
   startButton.disabled = false;
 }
@@ -347,20 +365,24 @@ async function startQrScanner() {
   try {
     qrScanner = new Instascan.Scanner({ video: qrPreview, mirror: false });
     qrScanner.addListener("scan", (content) => {
-      qrResult.textContent = `Scanned QR: ${content}`;
+      handleQrResult(content);
       stopQrScanner();
     });
     const cameras = await Instascan.Camera.getCameras();
     if (cameras.length > 0) {
-      const backCam = cameras.find((c) => /back|rear|environment/i.test(c.name));
+      const backCam = cameras.find((c) =>
+        /back|rear|environment/i.test(c.name),
+      );
+      qrPreview.hidden = false;
       await qrScanner.start(backCam || cameras[0]);
       startQrBtn.hidden = true;
       stopQrBtn.hidden = false;
-      qrResult.textContent = "Camera active — point at a QR code.";
+      qrResult.textContent = "Camera active. Point at a QR code.";
     } else {
       qrResult.textContent = "No camera found on this device.";
     }
   } catch (err) {
+    qrPreview.hidden = true;
     qrResult.textContent = `Camera error: ${err.message || err}`;
   }
 }
@@ -368,9 +390,27 @@ async function startQrScanner() {
 function stopQrScanner() {
   if (qrScanner) {
     qrScanner.stop();
+    qrScanner = null;
   }
+  qrPreview.hidden = true;
   startQrBtn.hidden = false;
   stopQrBtn.hidden = true;
+}
+
+function handleQrResult(content) {
+  qrResult.textContent = "";
+
+  if (/^https?:\/\//i.test(content)) {
+    const link = document.createElement("a");
+    link.href = content;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Open scanned link: " + content;
+    qrResult.appendChild(link);
+  } else {
+    answerInput.value = content;
+    qrResult.textContent = "Scanned text added to your answer: " + content;
+  }
 }
 
 async function skipQuestion(session) {
@@ -457,6 +497,7 @@ function stopLocationTracking() {
 }
 
 function renderAnswerControls(questionType) {
+  stopQrScanner();
   choices.innerHTML = "";
   choices.hidden = true;
   answerInput.hidden = false;

@@ -155,6 +155,10 @@ a:hover {
     color: var(--text_main);
 }
 
+.main_nav a.active_link:not(.nav_cta) {
+    border-bottom: 2px solid var(--brand_primary);
+}
+
 .nav_cta {
     background-color: var(--brand_primary) !important;
     color: #ffffff !important;

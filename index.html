@@ -1,187 +1,266 @@
 <!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Mobile campus treasure hunt web app for CO1111 at UCLan Cyprus."
+    />
+    <meta
+      name="keywords"
+      content="HTML, CSS, JavaScript, CyberQuest, Treasure Hunt, UCLan Cyprus, CO1111"
+    />
+    <meta name="theme-color" content="#c8102e" />
+    <meta
+      name="author"
+      content="@WizardMag1;@godoflevels;@jaspreetsingh052000-cell"
+    />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" type="image/png" href="assets/icon-192.png" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <title>CyberQuest | UCLan Cyprus</title>
+  </head>
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Mobile campus treasure hunt web app for CO1111 at UCLan Cyprus." />
-  <meta name="keywords" content="HTML, CSS, JavaScript, CyberQuest, Treasure Hunt, UCLan Cyprus, CO1111" />
-  <meta name="theme-color" content="#c8102e" />
-  <meta name="author" content="@WizardMag1;@godoflevels;@jaspreetsingh052000-cell" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="css/styles.css" />
-  <title>CyberQuest | UCLan Cyprus</title>
-</head>
+  <body>
+    <header class="site_header">
+      <div class="header_container">
+        <div class="site_logo">
+          <a href="index.html" class="logo_link">
+            <img
+              class="logo_badge"
+              src="assets/icon-192.png"
+              alt="CyberQuest Logo"
+            />
+            <span class="logo_text">CyberQuest</span>
+          </a>
+        </div>
 
-<body>
-  <header class="site_header">
-    <div class="header_container">
-      <div class="site_logo">
-        <a href="index.html" class="logo_link">
-          <img class="logo_badge" src="assets/icon-192.png" alt="CyberQuest Logo" />
-          <span class="logo_text">CyberQuest</span>
-        </a>
+        <nav class="main_nav">
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html#how_it_works">How to Play</a></li>
+            <li><a href="index.html#team">Team</a></li>
+            <li><a href="leaderboard.html">Leaderboard</a></li>
+            <li><a href="test.html">Testing</a></li>
+            <li><a href="notes.html">Notes</a></li>
+            <li><a href="app.html" class="nav_cta">Play App</a></li>
+          </ul>
+        </nav>
       </div>
+    </header>
 
-      <nav class="main_nav">
-        <ul>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="index.html#how_it_works">How to Play</a></li>
-          <li><a href="index.html#team">Team</a></li>
-          <li><a href="leaderboard.html">Leaderboard</a></li>
-          <li><a href="test.html">Testing</a></li>
-          <li><a href="notes.html">Notes</a></li>
-          <li><a href="app.html" class="nav_cta">Play App</a></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
-
-  <main>
-    <section class="hero_section">
-      <div class="hero_container">
-        <div class="hero_content">
-          <h1 class="hero_title">
-            Campus treasure hunt
-          </h1>
-          <p class="hero_subtitle">
-            Walk to checkpoints at UCLan Cyprus, check in with GPS, and answer clues.
-          </p>
-          <div class="hero_buttons">
-            <a href="app.html" class="btn_primary">Start hunt</a>
-            <a href="#how_it_works" class="btn_secondary">How to play</a>
+    <main>
+      <section class="hero_section">
+        <div class="hero_container">
+          <div class="hero_content">
+            <h1 class="hero_title">Campus treasure hunt</h1>
+            <p class="hero_subtitle">
+              Walk to checkpoints at UCLan Cyprus, check in with GPS, and answer
+              clues.
+            </p>
+            <div class="hero_buttons">
+              <a href="app.html" class="btn_primary">Start hunt</a>
+              <a href="#how_it_works" class="btn_secondary">How to play</a>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="how_it_works" class="gameplay_section">
-      <div class="container">
-        <div class="section_header">
-          <h2>How to play</h2>
-          <p class="section_lead">
-            Open on your phone and start playing.
-          </p>
-        </div>
-
-        <div class="steps_grid">
-          <div class="step_card">
-            <img src="assets/step-join.svg" alt="Join a hunt icon" class="step_icon" width="48" height="48" />
-            <h3>Pick a hunt</h3>
-            <p>
-              Open the app, enter a nickname, and join a live hunt.
+      <section id="demo_video" class="video_section">
+        <div class="container">
+          <div class="section_header">
+            <h2>See it in action</h2>
+            <p class="section_lead">
+              A real player tries CyberQuest on campus.
             </p>
           </div>
 
-          <div class="step_card">
-            <img src="assets/step-navigate.svg" alt="Walk campus icon" class="step_icon" width="48" height="48" />
-            <h3>Walk to the spot</h3>
-            <p>
-              Read the clue and head there.
-            </p>
-          </div>
-
-          <div class="step_card">
-            <img src="assets/step-solve.svg" alt="Solve and score icon" class="step_icon" width="48" height="48" />
-            <h3>Answer and score</h3>
-            <p>
-              Submit your answer to earn points.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="team" class="team_section">
-      <div class="container">
-        <div class="section_header">
-          <h2>Team</h2>
-          <p class="section_lead">
-            CO1111 The Computing Challenge, UCLan Cyprus
-          </p>
-        </div>
-
-        <div class="team_grid">
-          <div class="team_card">
-            <div class="team_avatar">W</div>
-            <h3 class="team_name">WizardMag1</h3>
-            <div class="team_role">Front-end &amp; UI</div>
-            <p class="team_bio">
-              Layout, styling, mobile UI, and repo setup.
-            </p>
-            <a href="https://github.com/WizardMag1" target="_blank" rel="noopener" class="team_link">
-              @WizardMag1 &rarr;
-            </a>
-          </div>
-
-          <div class="team_card">
-            <div class="team_avatar">A</div>
-            <h3 class="team_name">Alex A</h3>
-            <div class="team_role">Game logic &amp; API</div>
-            <p class="team_bio">
-              API calls, question flow, GPS, and scoring in <code>app.js</code>.
-            </p>
-            <a href="https://github.com/Godoflevels" target="_blank" rel="noopener" class="team_link">
-              @Godoflevels &rarr;
-            </a>
-          </div>
-
-          <div class="team_card">
-            <div class="team_avatar">J</div>
-            <h3 class="team_name">Jaspreet Singh</h3>
-            <div class="team_role">QA &amp; notes</div>
-            <p class="team_bio">
-              Testing on <code>test.html</code>, meeting notes in <code>notes.html</code>, and copy checks.
-            </p>
-            <a href="https://github.com/jaspreetsingh052000-cell" target="_blank" rel="noopener" class="team_link">
-              @jaspreetsingh052000-cell &rarr;
-            </a>
+          <div class="video_frame">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/vJMbofXvmDs"
+              title="CyberQuest promo video"
+              loading="lazy"
+              allow="
+                accelerometer;
+                autoplay;
+                clipboard-write;
+                encrypted-media;
+                gyroscope;
+                picture-in-picture;
+                web-share;
+              "
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="marketing" class="marketing_section">
-      <div class="container">
-        <div class="marketing_card">
-          <h2>Links</h2>
-          <p class="marketing_intro">
-            Source code and project updates.
-          </p>
+      <section id="how_it_works" class="gameplay_section">
+        <div class="container">
+          <div class="section_header">
+            <h2>How to play</h2>
+            <p class="section_lead">Open on your phone and start playing.</p>
+          </div>
 
-          <div class="social_links_grid">
-            <a href="https://github.com/WizardMag1/CO1111-The-Computing-Challenge" target="_blank" rel="noopener"
-              class="social_button">
-              GitHub
-            </a>
-            <a href="https://x.com/cyb_erquest" target="_blank" rel="noopener" class="social_button">
-              X (@cyb_erquest)
-            </a>
-            <a href="https://www.instagram.com/cyb_erquest" target="_blank" rel="noopener" class="social_button">
-              Instagram (@cyb_erquest)
-            </a>
+          <div class="steps_grid">
+            <div class="step_card">
+              <img
+                src="assets/step-join.svg"
+                alt="Join a hunt icon"
+                class="step_icon"
+                width="48"
+                height="48"
+              />
+              <h3>Pick a hunt</h3>
+              <p>Open the app, enter a nickname, and join a live hunt.</p>
+            </div>
+
+            <div class="step_card">
+              <img
+                src="assets/step-navigate.svg"
+                alt="Walk campus icon"
+                class="step_icon"
+                width="48"
+                height="48"
+              />
+              <h3>Walk to the spot</h3>
+              <p>Read the clue and head there.</p>
+            </div>
+
+            <div class="step_card">
+              <img
+                src="assets/step-solve.svg"
+                alt="Solve and score icon"
+                class="step_icon"
+                width="48"
+                height="48"
+              />
+              <h3>Answer and score</h3>
+              <p>Submit your answer to earn points.</p>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
-  </main>
+      </section>
 
-  <footer class="site_footer">
-    <div class="container_footer_container">
-      <div class="footer_info">
-        <strong>CyberQuest</strong> &middot; CO1111 The Computing Challenge<br />
-        <span class="footer_subtext">UCLan Cyprus</span>
-      </div>
-      <div class="footer_nav">
-        <a href="index.html">Home</a>
-        <a href="app.html">App</a>
-        <a href="leaderboard.html">Leaderboard</a>
-        <a href="test.html">Testing</a>
-        <a href="notes.html">Notes</a>
-      </div>
-    </div>
-  </footer>
-</body>
+      <section id="team" class="team_section">
+        <div class="container">
+          <div class="section_header">
+            <h2>Team</h2>
+            <p class="section_lead">
+              CO1111 The Computing Challenge, UCLan Cyprus
+            </p>
+          </div>
 
+          <div class="team_grid">
+            <div class="team_card">
+              <div class="team_avatar">W</div>
+              <h3 class="team_name">WizardMag1</h3>
+              <div class="team_role">Front-end &amp; UI</div>
+              <p class="team_bio">
+                Layout, styling, mobile UI, and repo setup.
+              </p>
+              <a
+                href="https://github.com/WizardMag1"
+                target="_blank"
+                rel="noopener"
+                class="team_link"
+              >
+                @WizardMag1 &rarr;
+              </a>
+            </div>
+
+            <div class="team_card">
+              <div class="team_avatar">A</div>
+              <h3 class="team_name">Alex A</h3>
+              <div class="team_role">Game logic &amp; API</div>
+              <p class="team_bio">
+                API calls, question flow, GPS, and scoring in
+                <code>app.js</code>.
+              </p>
+              <a
+                href="https://github.com/Godoflevels"
+                target="_blank"
+                rel="noopener"
+                class="team_link"
+              >
+                @Godoflevels &rarr;
+              </a>
+            </div>
+
+            <div class="team_card">
+              <div class="team_avatar">J</div>
+              <h3 class="team_name">Jaspreet Singh</h3>
+              <div class="team_role">QA &amp; notes</div>
+              <p class="team_bio">
+                Testing on <code>test.html</code>, meeting notes in
+                <code>notes.html</code>, and copy checks.
+              </p>
+              <a
+                href="https://github.com/jaspreetsingh052000-cell"
+                target="_blank"
+                rel="noopener"
+                class="team_link"
+              >
+                @jaspreetsingh052000-cell &rarr;
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="marketing" class="marketing_section">
+        <div class="container">
+          <div class="marketing_card">
+            <h2>Links</h2>
+            <p class="marketing_intro">Source code and project updates.</p>
+
+            <div class="social_links_grid">
+              <a
+                href="https://github.com/WizardMag1/CO1111-The-Computing-Challenge"
+                target="_blank"
+                rel="noopener"
+                class="social_button"
+              >
+                GitHub
+              </a>
+              <a
+                href="https://x.com/cyb_erquest"
+                target="_blank"
+                rel="noopener"
+                class="social_button"
+              >
+                X (@cyb_erquest)
+              </a>
+              <a
+                href="https://www.instagram.com/cyb_erquest"
+                target="_blank"
+                rel="noopener"
+                class="social_button"
+              >
+                Instagram (@cyb_erquest)
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site_footer">
+      <div class="container_footer_container">
+        <div class="footer_info">
+          <strong>CyberQuest</strong> &middot; CO1111 The Computing Challenge<br />
+          <span class="footer_subtext">UCLan Cyprus</span>
+        </div>
+        <div class="footer_nav">
+          <a href="index.html">Home</a>
+          <a href="app.html">App</a>
+          <a href="leaderboard.html">Leaderboard</a>
+          <a href="test.html">Testing</a>
+          <a href="notes.html">Notes</a>
+        </div>
+      </div>
+    </footer>
+  </body>
 </html>

@@ -1,5 +1,5 @@
 /* CyberQuest Service Worker — Offline Shell Support */
-const CACHE_NAME = 'cyberquest-shell2';
+const CACHE_NAME = 'cyberquest-shell2s';
 const SHELL_ASSETS = [
   './',
   './index.html',

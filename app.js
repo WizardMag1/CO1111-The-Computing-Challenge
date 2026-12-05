@@ -366,8 +366,8 @@ async function startQrScanner() {
   try {
     qrScanner = new Instascan.Scanner({ video: qrPreview, mirror: false });
     qrScanner.addListener("scan", (content) => {
-      handleQrResult(content);
       stopQrScanner();
+      handleQrResult(content);
     });
     const cameras = await Instascan.Camera.getCameras();
     if (cameras.length > 0) {
@@ -396,6 +396,7 @@ function stopQrScanner() {
   qrPreview.hidden = true;
   startQrBtn.hidden = false;
   stopQrBtn.hidden = true;
+  qrResult.textContent = "";
 }
 
 function handleQrResult(content) {

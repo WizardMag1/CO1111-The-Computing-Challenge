@@ -75,6 +75,7 @@ async function startGame() {
     const startData = await res.json();
     if (startData.status === "OK") {
       session = startData.session;
+      localStorage.setItem("session", session);
       startLocationTracking();
       clearInterval(locationTimer);
       locationTimer = setInterval(() => sendLocation(session), 120000);
@@ -302,6 +303,7 @@ function buildPlayAgainButton() {
 
 async function showFinalScore(session) {
   stopLocationTracking();
+  localStorage.removeItem("session");
 
   const data = await fetchLeaderboard(session);
 
@@ -488,8 +490,35 @@ function showChoices(options) {
   });
 }
 
+async function resumeGame() {
+  const saved = localStorage.getItem("session");
+  if (!saved) return;
+
+  try {
+    const params = new URLSearchParams({ session: saved });
+    const res = await fetch(`https://codecyprus.org/th/api/question?${params}`);
+    const data = await res.json();
+
+    if (data.status !== "OK") {
+      localStorage.removeItem("session");
+      return;
+    }
+
+    session = saved;
+    startScreen.hidden = true;
+    startLocationTracking();
+    clearInterval(locationTimer);
+    locationTimer = setInterval(() => sendLocation(session), 120000);
+    await getQuestion(session);
+    await updateScore(session);
+  } catch (error) {
+    // no internet: keep the saved session and let the player start manually
+  }
+}
+
 nameInput.focus();
 getQuizes();
+resumeGame();
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js");

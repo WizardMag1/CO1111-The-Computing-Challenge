@@ -135,7 +135,7 @@ async function getQuizes() {
 
 async function sendAnswer(session, answer) {
   if (currentRequiresLocation) {
-    const sent = await sendLocation(session);
+    const sent = await sendLocation(session, true);
     if (!sent) {
       message.textContent = "Location is required to answer this question.";
       return;
@@ -163,10 +163,12 @@ async function sendAnswer(session, answer) {
       return;
     }
     await getQuestion(session);
-    await updateScore(session);
   } else {
     message.textContent = data.message || "Incorrect answer. Try again!";
   }
+
+  // The score changes after a correct AND after a wrong answer
+  await updateScore(session);
 }
 
 function createElement(tag, className, text) {
@@ -386,6 +388,7 @@ async function skipQuestion(session) {
 
   if (data.completed) {
     await showFinalScore(session);
+    return;
   }
 
   await getQuestion(session);
@@ -422,9 +425,9 @@ function startLocationTracking() {
   );
 }
 
-async function sendLocation(session) {
+async function sendLocation(session, force = false) {
   if (!latestPosition) return false;
-  if (Date.now() - lastLocationSent < 30000) return true;
+  if (!force && Date.now() - lastLocationSent < 30000) return true;
 
   const params = new URLSearchParams({
     session,

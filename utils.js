@@ -34,3 +34,17 @@ function isActive(hunt, nowMs) {
 
   return true;
 }
+
+function createLoader(text) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "loader_wrap";
+
+  const spinner = document.createElement("div");
+  spinner.className = "loader";
+
+  const label = document.createElement("span");
+  label.textContent = text;
+
+  wrapper.append(spinner, label);
+  return wrapper;
+}

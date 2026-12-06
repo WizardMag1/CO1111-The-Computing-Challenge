@@ -79,7 +79,7 @@ function formatDate(completionTime) {
 
 function buildPlayerRow(player, rank) {
   const row = document.createElement("tr");
-  const playerName = String(player.player).trim();
+  const playerName = cleanName(String(player.player)) || "Unknown Player";
 
   if (rank <= 3) {
     row.classList.add("rank_" + rank);
@@ -127,7 +127,7 @@ async function showLeaderboard() {
     return;
   }
 
-  leaderboardMessage.textContent = "Loading...";
+  leaderboardMessage.replaceChildren(createLoader("Loading scores..."));
 
   const data = await fetchLeaderboard(huntId);
 

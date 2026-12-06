@@ -141,6 +141,9 @@ async function getQuizes() {
   const { treasureHunts } = await res.json();
 
   for (const hunt of treasureHunts) {
+    // skip hunts that have not started yet or have already ended
+    if (!isActive(hunt)) continue;
+
     const opt = document.createElement("option");
     opt.value = hunt.uuid;
     opt.textContent = hunt.name;
@@ -411,24 +414,13 @@ async function startQrScanner() {
     }
   } catch (err) {
     qrPreview.hidden = true;
-    qrResult.textContent = `Camera error: ${err.message || err}`;
+    const reason = String(err.message || err);
+    qrResult.textContent = /NotAllowed|Permission|denied/i.test(reason)
+      ? "Camera access was denied. You can type the answer instead."
+      : `Camera error: ${reason}`;
   } finally {
     startQrBtn.disabled = false;
   }
-}
-
-function createLoader(text) {
-  const wrapper = document.createElement("div");
-  wrapper.className = "loader_wrap";
-
-  const spinner = document.createElement("div");
-  spinner.className = "loader";
-
-  const label = document.createElement("span");
-  label.textContent = text;
-
-  wrapper.append(spinner, label);
-  return wrapper;
 }
 
 function stopQrScanner() {

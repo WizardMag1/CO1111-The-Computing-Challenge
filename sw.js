@@ -1,5 +1,5 @@
 /* CyberQuest Service Worker — Offline Shell Support */
-const CACHE_NAME = 'cyberquest-session-v6';
+const CACHE_NAME = 'cyberquest-netfirst-v9';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -39,14 +39,25 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Let Code Cyprus API calls bypass cache (always fresh network requests)
-  if (event.request.url.includes('codecyprus.org')) {
+  // Only handle GET requests for this site (API calls and other sites go straight to the network)
+  if (event.request.method !== 'GET') {
+    return;
+  }
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) {
     return;
   }
 
+  // Network first: always try fresh files, fall back to the cache when offline
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      return cachedResponse || fetch(event.request);
-    })
+    fetch(event.request)
+      .then((networkResponse) => {
+        if (networkResponse.ok) {
+          const copy = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return networkResponse;
+      })
+      .catch(() => caches.match(event.request))
   );
 });

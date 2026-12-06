@@ -682,6 +682,12 @@ td strong {
     color: var(--accent_green);
 }
 
+.status_pending {
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: var(--text_muted);
+}
+
 /* Footer */
 .site_footer {
     background-color: var(--bg_card);

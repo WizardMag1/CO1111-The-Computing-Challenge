@@ -7,6 +7,8 @@ let watchId = null;
 let selectedHuntId = "";
 let currentHuntName = "";
 let availableHunts = [];
+let currentQuestionText = "";
+let answerHistory = [];
 
 const startButton = document.getElementById("startButton");
 const nameInput = document.getElementById("nameInput");
@@ -38,23 +40,59 @@ document
     await startGame();
   });
 
-skipButton.addEventListener("click", async () => {
-  await skipQuestion(session);
+// Only one answer or skip request at a time, so a double tap cannot send two
+let requestInFlight = false;
+
+function setBusy(isBusy) {
+  requestInFlight = isBusy;
+  skipButton.disabled = isBusy;
+  answerSubmit.disabled = isBusy;
+  choices.querySelectorAll("button").forEach((button) => {
+    button.disabled = isBusy;
+  });
+}
+
+async function runLocked(task) {
+  if (requestInFlight) return;
+  setBusy(true);
+  try {
+    await task();
+  } catch (error) {
+    message.textContent = "Network problem. Please try again.";
+  } finally {
+    setBusy(false);
+  }
+}
+
+skipButton.addEventListener("click", () => {
+  runLocked(() => skipQuestion(session));
 });
 
-answerForm.addEventListener("submit", async (event) => {
+answerForm.addEventListener("submit", (event) => {
   event.preventDefault();
 
   const answer = answerInput.value.trim();
   if (!answer) return;
 
-  await sendAnswer(session, answer);
-  answerInput.value = "";
+  runLocked(async () => {
+    await sendAnswer(session, answer);
+    answerInput.value = "";
+  });
 });
 
 huntSelect.addEventListener("change", () => {
   selectedHuntId = huntSelect.value;
 });
+
+// Answer history: every answer and skip is saved, so it survives a refresh (resume)
+function saveHistory() {
+  localStorage.setItem("history", JSON.stringify(answerHistory));
+}
+
+function addHistory(question, answer, result) {
+  answerHistory.push({ question, answer, result });
+  saveHistory();
+}
 
 async function startGame() {
   if (!selectedHuntId) {
@@ -79,6 +117,8 @@ async function startGame() {
     if (startData.status === "OK") {
       session = startData.session;
       localStorage.setItem("session", session);
+      answerHistory = [];
+      saveHistory();
       currentHuntName = huntSelect.options[huntSelect.selectedIndex].textContent.trim();
       localStorage.setItem("huntName", currentHuntName);
       startLocationTracking();
@@ -135,6 +175,8 @@ async function getQuestion(session) {
     a.target = "_blank";
     a.rel = "noopener noreferrer";
   });
+  currentQuestionText = shortQuestionText(questionElement.textContent);
+  playEnterAnimation(questionElement);
   game.hidden = false;
   if (!answerInput.hidden) {
     answerInput.focus();
@@ -165,9 +207,16 @@ async function getQuizes() {
     opt.textContent = hunt.name;
     huntSelect.appendChild(opt);
   }
+
+  // only one hunt is available: select it right away (index 0 is "Select a hunt...")
+  if (huntSelect.options.length === 2) {
+    huntSelect.selectedIndex = 1;
+    selectedHuntId = huntSelect.value;
+  }
 }
 
 async function sendAnswer(session, answer) {
+  const askedQuestion = currentQuestionText;
   if (currentRequiresLocation) {
     const sent = await sendLocation(session, true);
     if (!sent) {
@@ -195,6 +244,7 @@ async function sendAnswer(session, answer) {
     message.textContent = errorText;
     return;
   }
+  addHistory(askedQuestion, answer, data.correct ? "correct" : "wrong");
   if (data.correct) {
     message.textContent = "";
     if (data.completed) {
@@ -420,6 +470,83 @@ function buildPlayAgainButton() {
   return button;
 }
 
+function buildHistorySection() {
+  const section = createElement("div", "history_section");
+  if (answerHistory.length === 0) {
+    return section;
+  }
+
+  const summary = summarizeHistory(answerHistory);
+  section.appendChild(createElement("h3", "history_title", "Your answers"));
+  section.appendChild(
+    createElement(
+      "p",
+      "history_summary",
+      summary.correct + " correct, " + summary.wrong + " wrong, " + summary.skipped + " skipped",
+    ),
+  );
+
+  const list = createElement("ol", "history_list");
+  answerHistory.forEach((item, i) => {
+    const li = createElement("li", "history_item");
+    li.style.setProperty("--i", i);
+    li.appendChild(createElement("span", "history_badge history_" + item.result, item.result));
+    li.appendChild(createElement("span", "history_question", item.question || "Question"));
+    if (item.result !== "skipped") {
+      li.appendChild(createElement("span", "history_answer", "Your answer: " + item.answer));
+    }
+    list.appendChild(li);
+  });
+  section.appendChild(list);
+
+  return section;
+}
+
+// Switch between the leaderboard and the answer history
+function buildResultTabs(boardPanel, historyPanel) {
+  const wrapper = createElement("div", "result_tabs_wrap");
+  const nav = createElement("div", "result_tabs");
+  nav.setAttribute("role", "tablist");
+  const boardTab = createElement("button", "result_tab active_tab", "Leaderboard");
+  const historyTab = createElement("button", "result_tab", "Your answers");
+  const tabs = [boardTab, historyTab];
+  const panels = [boardPanel, historyPanel];
+
+  function select(index) {
+    tabs.forEach((tab, i) => {
+      tab.classList.toggle("active_tab", i === index);
+      tab.setAttribute("aria-selected", i === index ? "true" : "false");
+      panels[i].hidden = i !== index;
+    });
+    playClass(panels[index], "panel_enter");
+  }
+
+  tabs.forEach((tab, i) => {
+    tab.type = "button";
+    tab.setAttribute("role", "tab");
+    tab.addEventListener("click", () => select(i));
+    nav.appendChild(tab);
+  });
+
+  wrapper.appendChild(nav);
+  wrapper.appendChild(boardPanel);
+  wrapper.appendChild(historyPanel);
+  select(0);
+
+  return wrapper;
+}
+
+// Restarts a CSS animation class on an element
+function playClass(element, className) {
+  element.classList.remove(className);
+  void element.offsetWidth;
+  element.classList.add(className);
+}
+
+function playEnterAnimation(element) {
+  playClass(element, "question_enter");
+}
+
 async function showFinalScore(session) {
   stopQrScanner();
   stopLocationTracking();
@@ -449,12 +576,20 @@ async function showFinalScore(session) {
   leaderboard.appendChild(buildLeaderboardHeader(players.length));
   leaderboard.appendChild(buildShareBlock());
 
+  const boardPanel = createElement("div", "result_panel");
   if (players.length === 0) {
-    leaderboard.appendChild(
+    boardPanel.appendChild(
       createElement("p", "leaderboard_empty", "No scores recorded yet."),
     );
   } else {
-    leaderboard.appendChild(buildLeaderboardSection(players));
+    boardPanel.appendChild(buildLeaderboardSection(players));
+  }
+
+  // two tabs: Leaderboard and Your answers (the tabs are only needed with a history)
+  if (answerHistory.length > 0) {
+    leaderboard.appendChild(buildResultTabs(boardPanel, buildHistorySection()));
+  } else {
+    leaderboard.appendChild(boardPanel);
   }
 
   leaderboard.appendChild(buildPlayAgainButton());
@@ -534,6 +669,7 @@ function handleQrResult(content) {
 }
 
 async function skipQuestion(session) {
+  const askedQuestion = currentQuestionText;
   const params = new URLSearchParams({ session });
   const response = await fetch(`https://codecyprus.org/th/api/skip?${params}`);
   const data = await response.json();
@@ -548,6 +684,7 @@ async function skipQuestion(session) {
     return;
   }
 
+  addHistory(askedQuestion, "", "skipped");
   message.textContent = data.message || "Question skipped";
   setTimeout(() => {
     message.textContent = "";
@@ -568,7 +705,12 @@ async function updateScore(session) {
   const data = await response.json();
 
   if (data.status === "OK") {
-    score.textContent = data.score;
+    if (String(data.score) !== score.textContent) {
+      score.textContent = data.score;
+      playClass(score, "score_pop");
+    } else {
+      score.textContent = data.score;
+    }
   }
 }
 
@@ -656,7 +798,10 @@ function showChoices(options) {
     button.type = "button";
     button.className = "btn_primary";
     button.textContent = option;
-    button.addEventListener("click", () => sendAnswer(session, option));
+    button.disabled = requestInFlight;
+    button.addEventListener("click", () =>
+      runLocked(() => sendAnswer(session, option)),
+    );
     choices.appendChild(button);
   });
 }
@@ -689,6 +834,7 @@ async function resumeGame() {
     }
 
     session = saved;
+    answerHistory = parseHistory(localStorage.getItem("history"));
     currentHuntName = localStorage.getItem("huntName") || "";
     startScreen.hidden = true;
     startLocationTracking();

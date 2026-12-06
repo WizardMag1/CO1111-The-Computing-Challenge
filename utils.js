@@ -132,3 +132,38 @@ function formatQuestionProgress(currentIndex, total) {
 
   return "Question " + (index + 1) + " of " + count;
 }
+
+// Short plain text for the answer history (no html, no long clues)
+function shortQuestionText(text, maxLength) {
+  const limit = maxLength || 120;
+  const clean = String(text || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").replace(/\s+([?.!,;:])/g, "$1").trim();
+
+  if (clean.length <= limit) {
+    return clean;
+  }
+
+  return clean.slice(0, limit - 3).trim() + "...";
+}
+
+// Counts correct, wrong and skipped entries of the answer history
+function summarizeHistory(history) {
+  const summary = { correct: 0, wrong: 0, skipped: 0 };
+
+  for (const item of Array.isArray(history) ? history : []) {
+    if (item && summary[item.result] !== undefined) {
+      summary[item.result]++;
+    }
+  }
+
+  return summary;
+}
+
+// Reads the saved history, a broken or missing value gives an empty list
+function parseHistory(raw) {
+  try {
+    const data = JSON.parse(raw);
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    return [];
+  }
+}

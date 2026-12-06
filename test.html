@@ -98,7 +98,7 @@
               <div class="card_header">
                 <h2>Manual testing</h2>
                 <p class="section_lead">
-                  Tested on iPhone Safari, Android Chrome, and laptop Chrome.
+                  Tested on Android Chrome and laptop Chrome.
                 </p>
               </div>
               <div class="table_wrap">
@@ -135,7 +135,7 @@
                       <td>Question types</td>
                       <td>Render text, numeric, boolean, and MCQ clues</td>
                       <td>Shows right input or tap buttons</td>
-                      <td>iPhone Safari</td>
+                      <td>Android Chrome</td>
                       <td><span class="status_pass">PASS</span></td>
                     </tr>
                     <tr>
@@ -151,7 +151,7 @@
                       <td>Mobile layout</td>
                       <td>Check 360px mobile and 1280px desktop</td>
                       <td>No side scroll; full-width mobile buttons</td>
-                      <td>iPhone Safari</td>
+                      <td>Android Chrome</td>
                       <td><span class="status_pass">PASS</span></td>
                     </tr>
                     <tr>
@@ -187,7 +187,7 @@
               <div class="card_header">
                 <h2>Usability assessment (Nielsen's 10 heuristics)</h2>
                 <p class="section_lead">
-                  Checked on iPhone Safari, Android Chrome, and laptop Chrome. Severity: 0 None, 1 Cosmetic, 2 Minor, 3 Major.
+                  Checked on Android Chrome and laptop Chrome. Severity: 0 None, 1 Cosmetic, 2 Minor, 3 Major.
                 </p>
               </div>
               <div class="table_wrap">
@@ -293,7 +293,7 @@
                     </tr>
                     <tr>
                       <td><strong>Devices</strong></td>
-                      <td>iPhone Safari, Android Chrome, and laptop Chrome on the live GitHub Pages site.</td>
+                      <td>Android Chrome and laptop Chrome on the live GitHub Pages site.</td>
                     </tr>
                     <tr>
                       <td><strong>Entry / exit</strong></td>
@@ -341,7 +341,7 @@
                       <td><strong>UAT-02</strong></td>
                       <td>Submit a wrong answer</td>
                       <td>Feedback message appears; player stays on the same clue.</td>
-                      <td>iPhone Safari</td>
+                      <td>Android Chrome</td>
                       <td>24 Nov 2026</td>
                       <td><span class="status_pass">PASS</span></td>
                     </tr>
@@ -396,8 +396,8 @@
                     <tr>
                       <td><strong>UAT-09</strong></td>
                       <td>Complete hunt and view leaderboard</td>
-                      <td>Final score and top 20 table render with player row highlighted.</td>
-                      <td>iPhone / Android</td>
+                      <td>Final score and leaderboard table render with player row highlighted.</td>
+                      <td>Android Chrome</td>
                       <td>04 Dec 2026</td>
                       <td><span class="status_pass">PASS</span></td>
                     </tr>
@@ -618,6 +618,12 @@
           ["buildShareLinks", "Telegram link has url", true, buildShareLinks("a", "https://x.test/").telegram.includes("url=https%3A%2F%2Fx.test%2F")],
           ["formatQuestionProgress", "index 0 of 6", "Question 1 of 6", formatQuestionProgress(0, 6)],
           ["formatQuestionProgress", "no total", "", formatQuestionProgress(0, undefined)],
+          ["shortQuestionText", "removes html tags", "What is 2 + 2?", shortQuestionText("<p>What is <b>2 + 2</b>?</p>")],
+          ["shortQuestionText", "cuts long text", 20, shortQuestionText("a".repeat(50), 20).length],
+          ["summarizeHistory", "counts each result", "2/1/1", (function () { const s = summarizeHistory([{ result: "correct" }, { result: "correct" }, { result: "wrong" }, { result: "skipped" }]); return s.correct + "/" + s.wrong + "/" + s.skipped; })()],
+          ["summarizeHistory", "not an array", 0, summarizeHistory(null).correct],
+          ["parseHistory", "valid json", 1, parseHistory('[{"result":"correct"}]').length],
+          ["parseHistory", "broken json", 0, parseHistory("{oops").length],
           ["localStorage resume", "write/read session key", true, storageOk],
         ];
 

@@ -20,10 +20,15 @@
 ## Features to Check
 
 - **Resume game**: saves active session in localStorage so refreshing app.html resumes on the current clue.
-- **QR scanner**: scans campus QR codes, opens web links safely in a new tab, and fills plain text directly into the answer box.
+- **QR scanner**: scans campus QR codes (Instascan), opens web links safely in a new tab, and fills plain text directly into the answer box.
 - **PWA & offline shell**: installable via manifest.json with static assets cached in sw.js (API calls bypass cache).
 - **Loading states**: visual spinners while loading hunts, camera, and leaderboards.
 - **SEO**: descriptive titles, meta descriptions, semantic headings, image alt text, mobile layout, and Open Graph tags on index.html.
+- **Question progress & hunt name**: the game screen shows the hunt name and "Question N of M" (from currentQuestionIndex and numOfQuestions).
+- **Leaderboard pagination**: scores load up to 100 players and are shown 10 per page with page numbers 1, 2, 3… on the final screen and on leaderboard.html.
+- **Share result**: after the game the player can share the score on X, Telegram, Facebook and WhatsApp, or copy the text.
+- **Session-over handling**: finished or timed-out sessions show the final screen and old saved sessions are dropped.
+- **Network-first service worker**: pages are loaded from the network first and from cache only when offline.
 
 ---
 

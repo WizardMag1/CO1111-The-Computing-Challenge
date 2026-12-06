@@ -574,7 +574,8 @@ async function updateScore(session) {
 
 function startLocationTracking() {
   if (!navigator.geolocation) {
-    console.log("Geolocation is not supported by this browser.");
+    message.textContent =
+      "Location is not supported on this device, so location-based questions may not work.";
     return;
   }
 

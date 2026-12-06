@@ -3,11 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Top 20 scores for CyberQuest hunts." />
+    <meta name="description" content="Scores for every CyberQuest hunt, ranked by points." />
     <meta
       name="author"
       content="@WizardMag1;@godoflevels;@jaspreetsingh052000-cell"
     />
+    <meta property="og:title" content="Leaderboard | CyberQuest" />
+    <meta property="og:description" content="Top scores for every CyberQuest treasure hunt." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://wizardmag1.github.io/CO1111-The-Computing-Challenge/leaderboard.html" />
+    <meta property="og:image" content="https://wizardmag1.github.io/CO1111-The-Computing-Challenge/assets/icon-512.png" />
     <meta name="theme-color" content="#c8102e" />
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" type="image/png" href="assets/icon-192.png" />
@@ -43,10 +48,11 @@
     </header>
 
     <main class="game_viewport">
+      <h1 class="visually_hidden">CyberQuest Leaderboard</h1>
       <div class="clue_card">
         <div class="card_header">
           <h2>Leaderboard</h2>
-          <p class="section_lead">Pick a hunt to see the top 20 scores.</p>
+          <p class="section_lead">Pick a hunt to see the scores.</p>
         </div>
         <select id="huntSelect" class="answer_input">
           <option value="">Select a hunt...</option>

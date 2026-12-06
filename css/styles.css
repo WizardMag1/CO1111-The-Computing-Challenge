@@ -952,3 +952,64 @@ td strong {
         transform: rotate(360deg);
     }
 }
+
+/* Pagination */
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 1rem 0 0.25rem;
+}
+
+.page_button {
+    min-width: 2.25rem;
+    height: 2.25rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--border_color);
+    border-radius: var(--radius_md);
+    background: var(--bg_card);
+    color: var(--text_main);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.page_button:hover {
+    border-color: var(--brand_primary);
+}
+
+.page_button.active_page {
+    background: var(--brand_primary);
+    border-color: var(--brand_primary);
+    color: #fff;
+}
+
+/* Share result */
+.share_box {
+    margin: 1rem 0 1.25rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border_color);
+    text-align: center;
+}
+
+.share_title {
+    margin: 0 0 0.75rem;
+    font-size: 1.05rem;
+}
+
+.share_buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+}
+
+.share_link {
+    display: inline-block;
+    width: auto;
+    padding: 0.45rem 0.7rem;
+    font-size: 0.85rem;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}

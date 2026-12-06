@@ -212,7 +212,7 @@ async function fetchLeaderboard(session) {
   const url =
     "https://codecyprus.org/th/api/leaderboard?session=" +
     session +
-    "&sorted&limit=20";
+    "&sorted&limit=100";
 
   const response = await fetch(url);
   const data = await response.json();
@@ -220,12 +220,16 @@ async function fetchLeaderboard(session) {
   return data;
 }
 
-function buildLeaderboardHeader() {
+function buildLeaderboardHeader(totalPlayers) {
   const header = createElement("div", "leaderboard_header");
 
   const titleBox = createElement("div");
   const title = createElement("h2", "leaderboard_title", "Leaderboard");
-  const subtitle = createElement("p", "leaderboard_subtitle", "Top 20 players");
+  const subtitle = createElement(
+    "p",
+    "leaderboard_subtitle",
+    "Top " + totalPlayers + " players",
+  );
   titleBox.appendChild(title);
   titleBox.appendChild(subtitle);
 
@@ -303,15 +307,16 @@ function buildPlayerRow(player, rank, myName) {
   return row;
 }
 
-function buildLeaderboardTable(players) {
+function buildLeaderboardTable(players, page) {
   const wrapper = createElement("div", "leaderboard_table_wrap");
   const table = createElement("table", "leaderboard_table");
   const tbody = document.createElement("tbody");
   const myName = nameInput.value.trim().toLowerCase();
+  const pageItems = getPageItems(players, page, LEADERBOARD_PAGE_SIZE);
+  const firstRank = (page - 1) * LEADERBOARD_PAGE_SIZE + 1;
 
-  for (let i = 0; i < players.length; i++) {
-    const rank = i + 1;
-    const row = buildPlayerRow(players[i], rank, myName);
+  for (let i = 0; i < pageItems.length; i++) {
+    const row = buildPlayerRow(pageItems[i], firstRank + i, myName);
     tbody.appendChild(row);
   }
 
@@ -320,6 +325,67 @@ function buildLeaderboardTable(players) {
   wrapper.appendChild(table);
 
   return wrapper;
+}
+
+// Table with page buttons, it redraws itself when a page button is pressed
+function buildLeaderboardSection(players) {
+  const section = createElement("div", "leaderboard_section");
+
+  function showPage(page) {
+    section.innerHTML = "";
+    section.appendChild(buildLeaderboardTable(players, page));
+    section.appendChild(
+      buildPagination(players.length, LEADERBOARD_PAGE_SIZE, page, showPage),
+    );
+  }
+
+  showPage(1);
+  return section;
+}
+
+// Buttons to share the final score
+function buildShareBlock() {
+  const box = createElement("div", "share_box");
+  box.appendChild(createElement("h3", "share_title", "Share your result"));
+
+  const selected = huntSelect.options[huntSelect.selectedIndex];
+  const huntName = selected ? selected.textContent : "";
+  const text = buildShareText(score.textContent, huntName);
+  const siteUrl = new URL("index.html", window.location.href).href;
+  const links = buildShareLinks(text, siteUrl);
+
+  const buttons = createElement("div", "share_buttons");
+  const networks = [
+    ["X", links.x],
+    ["Telegram", links.telegram],
+    ["Facebook", links.facebook],
+    ["WhatsApp", links.whatsapp],
+  ];
+
+  for (const [label, href] of networks) {
+    const link = createElement("a", "btn_secondary share_link", label);
+    link.href = href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    buttons.appendChild(link);
+  }
+
+  if (navigator.clipboard) {
+    const copyButton = createElement("button", "btn_secondary share_link", "Copy");
+    copyButton.type = "button";
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(text + " " + siteUrl);
+        copyButton.textContent = "Copied!";
+      } catch (error) {
+        copyButton.textContent = "Could not copy";
+      }
+    });
+    buttons.appendChild(copyButton);
+  }
+
+  box.appendChild(buttons);
+  return box;
 }
 
 function buildPlayAgainButton() {
@@ -364,14 +430,15 @@ async function showFinalScore(session) {
   await updateScore(session);
 
   leaderboard.innerHTML = "";
-  leaderboard.appendChild(buildLeaderboardHeader());
+  leaderboard.appendChild(buildLeaderboardHeader(players.length));
+  leaderboard.appendChild(buildShareBlock());
 
   if (players.length === 0) {
     leaderboard.appendChild(
       createElement("p", "leaderboard_empty", "No scores recorded yet."),
     );
   } else {
-    leaderboard.appendChild(buildLeaderboardTable(players));
+    leaderboard.appendChild(buildLeaderboardSection(players));
   }
 
   leaderboard.appendChild(buildPlayAgainButton());

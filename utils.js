@@ -48,3 +48,75 @@ function createLoader(text) {
   wrapper.append(spinner, label);
   return wrapper;
 }
+
+const LEADERBOARD_PAGE_SIZE = 10;
+
+// How many pages are needed for a number of items
+function countPages(totalItems, pageSize) {
+  if (!totalItems || totalItems < 1 || !pageSize || pageSize < 1) {
+    return 1;
+  }
+
+  return Math.ceil(totalItems / pageSize);
+}
+
+// Items that belong to one page (page numbers start at 1)
+function getPageItems(items, page, pageSize) {
+  if (!Array.isArray(items)) {
+    return [];
+  }
+
+  const totalPages = countPages(items.length, pageSize);
+  const safePage = Math.min(Math.max(Number(page) || 1, 1), totalPages);
+  const start = (safePage - 1) * pageSize;
+
+  return items.slice(start, start + pageSize);
+}
+
+// Buttons 1 2 3 ... for the leaderboard
+function buildPagination(totalItems, pageSize, currentPage, onPageChange) {
+  const totalPages = countPages(totalItems, pageSize);
+  const nav = document.createElement("nav");
+  nav.className = "pagination";
+  nav.setAttribute("aria-label", "Leaderboard pages");
+
+  if (totalPages <= 1) {
+    nav.hidden = true;
+    return nav;
+  }
+
+  for (let page = 1; page <= totalPages; page++) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "page_button";
+    button.textContent = page;
+
+    if (page === currentPage) {
+      button.classList.add("active_page");
+      button.setAttribute("aria-current", "page");
+    }
+
+    button.addEventListener("click", () => onPageChange(page));
+    nav.appendChild(button);
+  }
+
+  return nav;
+}
+
+function buildShareText(score, huntName) {
+  const name = String(huntName || "").trim() || "Treasure Hunt";
+  return "I scored " + score + " points in CyberQuest (" + name + ")! Can you beat me?";
+}
+
+// Share links for social networks
+function buildShareLinks(text, url) {
+  const encodedText = encodeURIComponent(text);
+  const encodedUrl = encodeURIComponent(url);
+
+  return {
+    x: "https://x.com/intent/tweet?text=" + encodedText + "&url=" + encodedUrl,
+    telegram: "https://t.me/share/url?url=" + encodedUrl + "&text=" + encodedText,
+    facebook: "https://www.facebook.com/sharer/sharer.php?u=" + encodedUrl,
+    whatsapp: "https://wa.me/?text=" + encodeURIComponent(text + " " + url),
+  };
+}

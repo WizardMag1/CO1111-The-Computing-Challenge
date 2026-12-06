@@ -31,7 +31,7 @@ async function fetchLeaderboard(huntId) {
   const url =
     "https://codecyprus.org/th/api/leaderboard?treasure-hunt-id=" +
     huntId +
-    "&sorted&limit=20";
+    "&sorted&limit=100";
 
   const response = await fetch(url);
   const data = await response.json();
@@ -39,12 +39,12 @@ async function fetchLeaderboard(huntId) {
   return data;
 }
 
-function buildHeader(huntName, totalPlayers) {
+function buildHeader(huntName, totalPlayers, shownPlayers) {
   const header = createElement("div", "leaderboard_header");
 
   const titleBox = createElement("div");
   titleBox.appendChild(createElement("h2", "leaderboard_title", huntName));
-  titleBox.appendChild(createElement("p", "leaderboard_subtitle", "Top 20"));
+  titleBox.appendChild(createElement("p", "leaderboard_subtitle", "Top " + shownPlayers));
 
   const countBox = createElement("div", "final_score_badge");
   countBox.appendChild(createElement("span", "final_score_label", "Players"));
@@ -101,13 +101,15 @@ function buildPlayerRow(player, rank) {
   return row;
 }
 
-function buildTable(players) {
+function buildTable(players, page) {
   const wrapper = createElement("div", "leaderboard_table_wrap");
   const table = createElement("table", "leaderboard_table");
   const tbody = document.createElement("tbody");
+  const pageItems = getPageItems(players, page, LEADERBOARD_PAGE_SIZE);
+  const firstRank = (page - 1) * LEADERBOARD_PAGE_SIZE + 1;
 
-  for (let i = 0; i < players.length; i++) {
-    tbody.appendChild(buildPlayerRow(players[i], i + 1));
+  for (let i = 0; i < pageItems.length; i++) {
+    tbody.appendChild(buildPlayerRow(pageItems[i], firstRank + i));
   }
 
   table.appendChild(buildTableHead());
@@ -115,6 +117,22 @@ function buildTable(players) {
   wrapper.appendChild(table);
 
   return wrapper;
+}
+
+// Table with page buttons, it redraws itself when a page button is pressed
+function buildTableSection(players) {
+  const section = createElement("div", "leaderboard_section");
+
+  function showPage(page) {
+    section.innerHTML = "";
+    section.appendChild(buildTable(players, page));
+    section.appendChild(
+      buildPagination(players.length, LEADERBOARD_PAGE_SIZE, page, showPage),
+    );
+  }
+
+  showPage(1);
+  return section;
 }
 
 async function showLeaderboard() {
@@ -140,14 +158,14 @@ async function showLeaderboard() {
   const huntName = huntSelect.options[huntSelect.selectedIndex].textContent;
 
   leaderboard.innerHTML = "";
-  leaderboard.appendChild(buildHeader(huntName, data.numOfPlayers || players.length));
+  leaderboard.appendChild(buildHeader(huntName, data.numOfPlayers || players.length, players.length));
 
   if (players.length === 0) {
     leaderboard.appendChild(
       createElement("p", "leaderboard_empty", "No scores yet."),
     );
   } else {
-    leaderboard.appendChild(buildTable(players));
+    leaderboard.appendChild(buildTableSection(players));
   }
 
   leaderboardMessage.textContent = "";

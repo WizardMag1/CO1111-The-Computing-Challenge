@@ -609,6 +609,13 @@
           ["isActive", "expired hunt", false, isActive(expiredHunt, now)],
           ["isActive", "future hunt", false, isActive(futureHunt, now)],
           ["isActive", "null hunt", false, isActive(null, now)],
+          ["countPages", "25 items, 10 per page", 3, countPages(25, 10)],
+          ["countPages", "0 items", 1, countPages(0, 10)],
+          ["getPageItems", "page 2 of 25 items (size 10)", "11-20", (() => { const p = getPageItems(Array.from({ length: 25 }, (_, i) => i + 1), 2, 10); return p[0] + "-" + p[p.length - 1]; })()],
+          ["getPageItems", "page 99 falls back to last page", 5, getPageItems(Array.from({ length: 25 }, (_, i) => i + 1), 99, 10).length],
+          ["buildShareText", "score 30, hunt Sample", "I scored 30 points in CyberQuest (Sample)! Can you beat me?", buildShareText(30, "Sample")],
+          ["buildShareLinks", "X link has encoded text", true, buildShareLinks("a b", "https://x.test/").x.includes("text=a%20b")],
+          ["buildShareLinks", "Telegram link has url", true, buildShareLinks("a", "https://x.test/").telegram.includes("url=https%3A%2F%2Fx.test%2F")],
           ["localStorage resume", "write/read session key", true, storageOk],
         ];
 

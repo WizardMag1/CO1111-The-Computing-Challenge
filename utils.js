@@ -120,3 +120,15 @@ function buildShareLinks(text, url) {
     whatsapp: "https://wa.me/?text=" + encodeURIComponent(text + " " + url),
   };
 }
+
+// "Question 2 of 6" (the API index starts at 0)
+function formatQuestionProgress(currentIndex, total) {
+  const index = Number(currentIndex);
+  const count = Number(total);
+
+  if (!Number.isFinite(index) || !Number.isFinite(count) || count < 1) {
+    return "";
+  }
+
+  return "Question " + (index + 1) + " of " + count;
+}

@@ -5,6 +5,7 @@ let currentRequiresLocation = false;
 let locationTimer = null;
 let watchId = null;
 let selectedHuntId = "";
+let currentHuntName = "";
 let availableHunts = [];
 
 const startButton = document.getElementById("startButton");
@@ -18,6 +19,8 @@ const score = document.getElementById("score");
 const startScreen = document.getElementById("start_screen");
 const huntSelect = document.getElementById("huntSelect");
 const skipButton = document.getElementById("skipButton");
+const huntTitle = document.getElementById("huntTitle");
+const questionProgress = document.getElementById("questionProgress");
 const choices = document.getElementById("choices");
 const answerSubmit = answerForm.querySelector('button[type="submit"]');
 const leaderboard = document.getElementById("leaderboard");
@@ -76,6 +79,8 @@ async function startGame() {
     if (startData.status === "OK") {
       session = startData.session;
       localStorage.setItem("session", session);
+      currentHuntName = huntSelect.options[huntSelect.selectedIndex].textContent.trim();
+      localStorage.setItem("huntName", currentHuntName);
       startLocationTracking();
       clearInterval(locationTimer);
       locationTimer = setInterval(() => sendLocation(session), 120000);
@@ -123,6 +128,7 @@ async function getQuestion(session) {
   }
   renderAnswerControls(data.questionType);
   currentRequiresLocation = data.requiresLocation;
+  showQuestionInfo(data);
   questionElement.innerHTML = data.questionText;
   // to make all links in the question open in a new tab and be safe
   questionElement.querySelectorAll("a").forEach((a) => {
@@ -134,6 +140,16 @@ async function getQuestion(session) {
     answerInput.focus();
   }
   skipButton.hidden = !data.canBeSkipped;
+}
+
+// Hunt name and question number
+function showQuestionInfo(data) {
+  huntTitle.textContent = currentHuntName;
+  questionProgress.textContent = formatQuestionProgress(
+    data.currentQuestionIndex,
+    data.numOfQuestions,
+  );
+
 }
 
 async function getQuizes() {
@@ -349,7 +365,7 @@ function buildShareBlock() {
   box.appendChild(createElement("h3", "share_title", "Share your result"));
 
   const selected = huntSelect.options[huntSelect.selectedIndex];
-  const huntName = selected ? selected.textContent : "";
+  const huntName = currentHuntName || (selected ? selected.textContent : "");
   const text = buildShareText(score.textContent, huntName);
   const siteUrl = new URL("index.html", window.location.href).href;
   const links = buildShareLinks(text, siteUrl);
@@ -672,6 +688,7 @@ async function resumeGame() {
     }
 
     session = saved;
+    currentHuntName = localStorage.getItem("huntName") || "";
     startScreen.hidden = true;
     startLocationTracking();
     clearInterval(locationTimer);

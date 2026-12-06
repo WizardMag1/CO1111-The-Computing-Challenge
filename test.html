@@ -616,6 +616,8 @@
           ["buildShareText", "score 30, hunt Sample", "I scored 30 points in CyberQuest (Sample)! Can you beat me?", buildShareText(30, "Sample")],
           ["buildShareLinks", "X link has encoded text", true, buildShareLinks("a b", "https://x.test/").x.includes("text=a%20b")],
           ["buildShareLinks", "Telegram link has url", true, buildShareLinks("a", "https://x.test/").telegram.includes("url=https%3A%2F%2Fx.test%2F")],
+          ["formatQuestionProgress", "index 0 of 6", "Question 1 of 6", formatQuestionProgress(0, 6)],
+          ["formatQuestionProgress", "no total", "", formatQuestionProgress(0, undefined)],
           ["localStorage resume", "write/read session key", true, storageOk],
         ];
 

@@ -95,6 +95,11 @@ async function startGame() {
   }
 }
 
+// The server reports a finished, completed or timed-out session as an error text
+function isSessionOver(errorText) {
+  return /finished|completed|run out of time|no more/i.test(errorText || "");
+}
+
 async function getQuestion(session) {
   const params = new URLSearchParams({ session });
 
@@ -105,7 +110,7 @@ async function getQuestion(session) {
   const data = await response.json();
   if (data.status !== "OK") {
     const errorText = data.errorMessages?.[0] || "Something went wrong";
-    if (/completed/i.test(errorText)) {
+    if (isSessionOver(errorText)) {
       await showFinalScore(session);
       return;
     }
@@ -163,7 +168,12 @@ async function sendAnswer(session, answer) {
   const data = await response.json();
 
   if (data.status !== "OK") {
-    message.textContent = data.errorMessages?.[0] || "Something went wrong";
+    const errorText = data.errorMessages?.[0] || "Something went wrong";
+    if (isSessionOver(errorText)) {
+      await showFinalScore(session);
+      return;
+    }
+    message.textContent = errorText;
     return;
   }
   if (data.correct) {
@@ -454,7 +464,12 @@ async function skipQuestion(session) {
   const data = await response.json();
 
   if (data.status !== "OK") {
-    message.textContent = data.errorMessages?.[0] || "Could not skip";
+    const errorText = data.errorMessages?.[0] || "Could not skip";
+    if (isSessionOver(errorText)) {
+      await showFinalScore(session);
+      return;
+    }
+    message.textContent = errorText;
     return;
   }
 
@@ -517,8 +532,12 @@ async function sendLocation(session, force = false) {
   const data = await response.json();
 
   if (data.status !== "OK") {
-    message.textContent =
-      data.errorMessages?.[0] || "Location was not accepted";
+    const errorText = data.errorMessages?.[0] || "Location was not accepted";
+    if (isSessionOver(errorText)) {
+      await showFinalScore(session);
+      return false;
+    }
+    message.textContent = errorText;
     return false;
   }
   lastLocationSent = Date.now();
@@ -576,6 +595,19 @@ async function resumeGame() {
     const data = await res.json();
 
     if (data.status !== "OK") {
+      localStorage.removeItem("session");
+      return;
+    }
+
+    // a timed-out session may still return a question, so check the score too
+    const scoreRes = await fetch(
+      `https://codecyprus.org/th/api/score?${params}`,
+    );
+    const scoreData = await scoreRes.json();
+    if (
+      scoreData.status !== "OK" &&
+      isSessionOver(scoreData.errorMessages?.[0])
+    ) {
       localStorage.removeItem("session");
       return;
     }

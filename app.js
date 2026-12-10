@@ -119,7 +119,8 @@ async function startGame() {
       localStorage.setItem("session", session);
       answerHistory = [];
       saveHistory();
-      currentHuntName = huntSelect.options[huntSelect.selectedIndex].textContent.trim();
+      const chosenOption = huntSelect.options[huntSelect.selectedIndex];
+      currentHuntName = (chosenOption.dataset.name || chosenOption.textContent).trim();
       localStorage.setItem("huntName", currentHuntName);
       startLocationTracking();
       clearInterval(locationTimer);
@@ -198,18 +199,20 @@ async function getQuizes() {
   const res = await fetch("https://codecyprus.org/th/api/list");
   const { treasureHunts } = await res.json();
 
-  for (const hunt of treasureHunts) {
-    // skip hunts that have not started yet or have already ended
-    if (!isActive(hunt)) continue;
+  // active hunts first, then the inactive ones (they can still be chosen)
+  const activeHunts = treasureHunts.filter((hunt) => isActive(hunt));
+  const inactiveHunts = treasureHunts.filter((hunt) => !isActive(hunt));
 
+  for (const hunt of [...activeHunts, ...inactiveHunts]) {
     const opt = document.createElement("option");
     opt.value = hunt.uuid;
-    opt.textContent = hunt.name;
+    opt.dataset.name = hunt.name;
+    opt.textContent = isActive(hunt) ? hunt.name : hunt.name + " (not active)";
     huntSelect.appendChild(opt);
   }
 
-  // only one hunt is available: select it right away (index 0 is "Select a hunt...")
-  if (huntSelect.options.length === 2) {
+  // only one active hunt: select it right away (index 0 is "Select a hunt...")
+  if (activeHunts.length === 1) {
     huntSelect.selectedIndex = 1;
     selectedHuntId = huntSelect.value;
   }
